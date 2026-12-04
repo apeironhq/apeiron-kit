@@ -1737,7 +1737,7 @@
             return;
         }
         ctx.coverAnnounced = true;
-        if (ctx.revealCoverAudio) { ctx.revealCoverAudio(); }
+        if (ctx.finishCoverPass) { ctx.finishCoverPass(false); }
 
         var openedEventName = 'apeiron:depthscape:opened';
         document.dispatchEvent(new window.CustomEvent('apeiron:cover:opening', {
@@ -1761,24 +1761,21 @@
         };
 
         ctx.root.addEventListener('click', onClick);
-        var stopCoverAudioGate = setupCoverAudioGate(ctx);
+        var stopCoverPass = setupCoverPass(ctx);
 
         return function () {
             ctx.root.removeEventListener('click', onClick);
-            stopCoverAudioGate();
+            stopCoverPass();
         };
     }
 
-    // A first scene with an "#ds-next" button acts as the invitation cover. Like the Sampul overlay, it keeps
-    // the Tombol Audio icon out of sight until the cover is opened (button press or scrolling past it).
-    function setupCoverAudioGate(ctx) {
-        var html = document.documentElement;
+    // A first scene with an "#ds-next" button acts as the invitation cover. Guests who scroll past it instead of
+    // pressing the button get "apeiron:cover:passed", so widgets waiting for the cover (Tombol Audio's "show after
+    // the invitation opens") do not wait forever. "is-cover-passed" lets widgets that start later read the state.
+    function setupCoverPass(ctx) {
         var scroll = ctx.state.scroll;
-        var className = 'apeiron-depthscape-cover-closed';
-        if (isEditMode() || !scroll || ctx.coverAnnounced || scroll.trigger.progress > 0.02
-            || !ctx.root.querySelector('a[href="#ds-next"]')
-            || document.querySelector('.elementor-widget-apeiron-cover')
-            || scroll.trigger.start - scrollPosition(scroll.scroller) >= window.innerHeight * 0.6) {
+        if (isEditMode() || !scroll || ctx.root.classList.contains('is-cover-passed')
+            || !ctx.root.querySelector('a[href="#ds-next"]')) {
             return function () {};
         }
 
@@ -1787,20 +1784,37 @@
             var current = ctx.state.scroll;
             var trigger = current && current.trigger;
             if (trigger && scrollPosition(current.scroller) > trigger.start + (trigger.end - trigger.start) * 0.02) {
-                reveal();
+                finish(true);
             }
         };
-        var reveal = function () {
-            html.classList.remove(className);
+        var finish = function (announce) {
             document.removeEventListener('scroll', onScroll, true);
-            ctx.revealCoverAudio = null;
+            ctx.finishCoverPass = null;
+            if (ctx.root.classList.contains('is-cover-passed')) {
+                return;
+            }
+            ctx.root.classList.add('is-cover-passed');
+            if (announce && typeof window.CustomEvent === 'function') {
+                document.dispatchEvent(new window.CustomEvent('apeiron:cover:passed', {
+                    detail: { cover: ctx.root, id: ctx.root.id || '' },
+                }));
+            }
         };
 
-        html.classList.add(className);
-        document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-        ctx.revealCoverAudio = reveal;
+        // Opened already, or the page was loaded past the cover: there is nothing left to wait for.
+        if (ctx.coverAnnounced || scroll.trigger.progress > 0.02
+            || scroll.trigger.start - scrollPosition(scroll.scroller) >= window.innerHeight * 0.6) {
+            finish(true);
+            return function () {};
+        }
 
-        return reveal;
+        document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+        ctx.finishCoverPass = finish;
+
+        return function () {
+            document.removeEventListener('scroll', onScroll, true);
+            ctx.finishCoverPass = null;
+        };
     }
 
     function refreshMotionPreference() {

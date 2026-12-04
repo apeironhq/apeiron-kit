@@ -406,14 +406,6 @@
     pointer-events: none;
 }
 
-/* Cover scene (a first scene with an "#ds-next" button): depthscape.js keeps the Tombol Audio icon hidden
-   until the cover is opened, as the Sampul overlay does. */
-html.apeiron-depthscape-cover-closed .elementor-widget-apeiron-soundscape {
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-}
-
 /* "Meluncur" motion: depthscape.js adds one invisible snap point per scene while the story is on screen. */
 /* scroll-padding is reset because WordPress pads it for the admin bar, which would shift every scene. */
 html.apeiron-depthscape-snap {

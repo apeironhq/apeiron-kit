@@ -3,6 +3,13 @@
 	-webkit-box-shadow: none;
 }
 
+/* "Tampilkan Setelah Undangan Dibuka": hidden from the first paint until soundscape.js reveals it. */
+body:not(.elementor-editor-active) .elementor-widget-apeiron-soundscape.apeiron-soundscape-after-cover:not(.is-cover-revealed) {
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+
 .elementor-widget-apeiron-soundscape .apeiron-soundscape-player {
 	--apeiron-soundscape-bg: #f7f7fb;
 	--apeiron-soundscape-hover-bg: #eef6fa;

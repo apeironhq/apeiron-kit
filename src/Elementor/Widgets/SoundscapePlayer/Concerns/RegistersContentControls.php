@@ -192,6 +192,20 @@ trait RegistersContentControls {
 		);
 
 		$this->add_control(
+			'show_after_cover',
+			[
+				'label'        => __( 'Tampilkan Setelah Undangan Dibuka', 'apeiron-kit' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'label_on'     => __( 'Ya', 'apeiron-kit' ),
+				'label_off'    => __( 'Tidak', 'apeiron-kit' ),
+				'return_value' => 'after-cover',
+				'default'      => '',
+				'prefix_class' => 'apeiron-soundscape-',
+				'description'  => __( 'Tombol disembunyikan selama Sampul atau cover Paralaks 2.5D (tombol #ds-next) belum dibuka. Di editor tombol tetap terlihat.', 'apeiron-kit' ),
+			]
+		);
+
+		$this->add_control(
 			'pause_hidden',
 			[
 				'label'        => __( 'Jeda Saat Tab Disembunyikan', 'apeiron-kit' ),

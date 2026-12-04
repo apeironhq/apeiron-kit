@@ -508,6 +508,39 @@
         return sync;
     }
 
+    // A Sampul that has not finished, or a Paralaks 2.5D cover ("#ds-next" button) not yet opened or scrolled past.
+    function hasWaitingCover() {
+        return !!document.querySelector(
+            '.apeiron-cover:not(.is-complete), .apeiron-depthscape:not(.is-static):not(.is-cover-passed) a[href="#ds-next"]'
+        );
+    }
+
+    // "Tampilkan Setelah Undangan Dibuka": the stylesheet hides the widget from the first paint. It is shown when a
+    // cover opens or is scrolled past, or once the page has loaded without any cover still waiting.
+    function revealAfterCover(player, signal) {
+        var widget = player.closest('.elementor-widget-apeiron-soundscape');
+        if (!widget || !widget.classList.contains('apeiron-soundscape-after-cover')) {
+            return;
+        }
+
+        var reveal = function () {
+            widget.classList.add('is-cover-revealed');
+        };
+        var revealIfNoCover = function () {
+            if (!hasWaitingCover()) {
+                reveal();
+            }
+        };
+
+        document.addEventListener('apeiron:cover:opening', reveal, { once: true, signal: signal });
+        document.addEventListener('apeiron:cover:passed', reveal, { once: true, signal: signal });
+        if (document.readyState === 'complete') {
+            revealIfNoCover();
+        } else {
+            window.addEventListener('load', revealIfNoCover, { once: true, signal: signal });
+        }
+    }
+
     var SoundscapePlayer = {
         initWidget: function (player) {
             if (!player || player.dataset.apeironSoundscapeInit === 'yes') {
@@ -520,6 +553,7 @@
 
             var ac = new AbortController();
             player._apeironAbort = ac;
+            revealAfterCover(player, ac.signal);
 
             var srcType = player.dataset.srcType || 'upload';
             var autoplay = player.dataset.autoplay === 'yes';

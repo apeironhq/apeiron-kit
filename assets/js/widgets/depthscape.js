@@ -552,16 +552,28 @@
             rz: view.rz + breath.rz,
         };
         var gust = ctx.wind.value;
+        // A layer whose content the timeline has faded out (autoAlpha leaves visibility: hidden) draws nothing, so its
+        // transform is not rewritten: on phones every rewritten layer costs style recalc and a compositor commit each
+        // glide frame, and most layers of a scene are hidden. Warming draws hidden layers, so they keep their place then.
+        var warming = ctx.root.classList.contains('is-warming');
+        var hiddenMask = '';
+        ctx.world.forEach(function (item) {
+            item.faded = !warming && !!item.inner && item.inner.style.visibility === 'hidden';
+            hiddenMask += item.faded ? '1' : '0';
+        });
         // Nothing moved since the last frame: skip projection and DOM writes entirely.
         var signature = [camera.x, camera.y, camera.z, camera.rx, camera.ry, camera.rz, gust].map(function (value) {
             return value.toFixed(4);
-        }).join('|');
+        }).join('|') + '|' + hiddenMask;
         if (signature === ctx.lastSignature) {
             return;
         }
         ctx.lastSignature = signature;
 
         ctx.world.forEach(function (item) {
+            if (item.faded) {
+                return;
+            }
             var projected = projectLayer(item, camera, ctx.size, ctx.perspective, ctx.compensate);
             var bend = item.wind ? gust * ctx.windStrength * windFactor(item.depth) : 0;
             var drift = item.gust ? gust * 46 * windFactor(item.depth) : 0;
@@ -659,7 +671,7 @@
             ctx.layersByKey[key].push(record);
 
             if (layer.parentNode === ctx.camera) {
-                ctx.world.push({ el: layer, depth: toNumber(layerConfig.z, 0), wind: !!layerConfig.wind && !reduce, gust: false, ax: 0, ay: 0, transform: '', visibility: '' });
+                ctx.world.push({ el: layer, inner: inner, depth: toNumber(layerConfig.z, 0), wind: !!layerConfig.wind && !reduce, gust: false, ax: 0, ay: 0, transform: '', visibility: '' });
             }
         });
 

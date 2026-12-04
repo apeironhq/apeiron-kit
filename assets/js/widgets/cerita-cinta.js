@@ -17,11 +17,25 @@
     var hookRegistered = false;
     var editorSkinWaiting = false;
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var scrollViewHeight = null;
 
     function schedule() {
         if (frame === null && states.size) {
             frame = window.requestAnimationFrame(update);
         }
+    }
+
+    // Scroll events run before this frame's animation callbacks, while layout is still clean. Reading the track
+    // position (and innerHeight, which also forces layout) here keeps update() from forcing a second style/layout pass
+    // after other scripts (e.g. a Paralaks 2.5D stage) wrote their per-frame transforms, which made phones stutter.
+    function onScroll() {
+        scrollViewHeight = window.innerHeight || document.documentElement.clientHeight;
+        states.forEach(function (state, root) {
+            if (!state.dirty && visible.has(root) && root.isConnected) {
+                state.scrollTop = state.track.getBoundingClientRect().top;
+            }
+        });
+        schedule();
     }
 
     function invalidate() {
@@ -118,7 +132,7 @@
         refreshSlideshowTimer();
 
         if (!states.size && listening) {
-            window.removeEventListener('scroll', schedule, true);
+            window.removeEventListener('scroll', onScroll, true);
             window.removeEventListener('resize', invalidate);
             motion.removeEventListener('change', invalidate);
             document.removeEventListener('visibilitychange', refreshSlideshowTimer);
@@ -137,7 +151,7 @@
         listening = true;
 
         // One passive listener and one scheduled frame serve all instances.
-        window.addEventListener('scroll', schedule, { passive: true, capture: true });
+        window.addEventListener('scroll', onScroll, { passive: true, capture: true });
         window.addEventListener('resize', invalidate, { passive: true });
         motion.addEventListener('change', invalidate);
         document.addEventListener('visibilitychange', refreshSlideshowTimer);
@@ -305,7 +319,8 @@
 
     function update() {
         frame = null;
-        var height = window.innerHeight || document.documentElement.clientHeight;
+        var height = scrollViewHeight !== null ? scrollViewHeight : (window.innerHeight || document.documentElement.clientHeight);
+        scrollViewHeight = null;
         var updates = [];
 
         // Batch layout reads before SVG/class writes. Geometry is cached between resizes.
@@ -317,8 +332,10 @@
             if (!state.dirty && !visible.has(root)) return;
 
             var layout = state.dirty ? measure(state) : state.layout;
-            var rect = state.dirty ? layout.rect : state.track.getBoundingClientRect();
-            updates.push({ state: state, layout: layout, top: rect.top, dirty: state.dirty });
+            var top = state.dirty ? layout.rect.top
+                : (typeof state.scrollTop === 'number' ? state.scrollTop : state.track.getBoundingClientRect().top);
+            state.scrollTop = null;
+            updates.push({ state: state, layout: layout, top: top, dirty: state.dirty });
         });
 
         updates.forEach(function (entry) {

@@ -169,6 +169,19 @@ trait RegistersContentControls {
 		);
 
 		$this->add_control(
+			'wait_intro',
+			[
+				'label'        => __( 'Wait for Intro Text', 'apeiron-kit' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'label_on'     => __( 'Ya', 'apeiron-kit' ),
+				'label_off'    => __( 'Tidak', 'apeiron-kit' ),
+				'return_value' => 'yes',
+				'default'      => 'yes',
+				'description'  => __( 'Jika Tidak, loader boleh selesai sebelum animasi teks pembuka selesai, segera setelah halaman siap dan waktu minimum tercapai.', 'apeiron-kit' ),
+			]
+		);
+
+		$this->add_control(
 			'maximum_timeout',
 			[
 				'label'      => __( 'Maximum Timeout', 'apeiron-kit' ),

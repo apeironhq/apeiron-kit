@@ -180,6 +180,7 @@ class PageLoader extends BaseWidget {
 				'data-duration'           => (string) $this->get_slider_int( $settings, 'loader_duration', 7600, self::DURATION_MIN, self::DURATION_MAX ),
 				'data-max-runtime'        => (string) $this->get_slider_int( $settings, 'maximum_timeout', 14000, self::TIMEOUT_MIN, self::TIMEOUT_MAX ),
 				'data-custom-delay'       => (string) $this->get_slider_int( $settings, 'custom_delay', 0, self::DELAY_MIN, self::DELAY_MAX ),
+				'data-wait-intro'         => 'yes' === ( $settings['wait_intro'] ?? 'yes' ) ? 'yes' : 'no',
 				'data-progress-based'     => 'yes' === ( $settings['progress_based'] ?? 'yes' ) ? 'yes' : 'no',
 				'data-loader-style'       => $loader_style,
 				'data-first-visit-only'   => 'yes' === ( $settings['first_visit_only'] ?? '' ) ? 'yes' : 'no',

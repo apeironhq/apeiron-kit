@@ -381,7 +381,7 @@
     if (this.loaderStyle !== 'default') {
       sequenceDuration += PHASE_PAUSE_DURATION + VISUAL_MIN_DURATION - FINAL_PROGRESS_DURATION;
     }
-    var sequenceFinish = this.startedAt + (this.reducedMotion ? 0 : sequenceDuration);
+    var sequenceFinish = this.startedAt + (this.reducedMotion || this.root.dataset.waitIntro === 'no' ? 0 : sequenceDuration);
     var configuredFinish = this.startedAt + this.minimumDuration;
     var earliestFinish = Math.max(configuredFinish, sequenceFinish, Date.now() + this.customDelay);
     var wait = Math.max(0, Math.min(earliestFinish, this.deadline) - Date.now());

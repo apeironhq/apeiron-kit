@@ -1163,7 +1163,7 @@
         // Pages whose layers also change every frame for other reasons (camera breath, wind, videos) keep the
         // scripted glide only.
         var GRID = 48;
-        var decay = Math.log(1 - factor);
+        var FRAME = 1000 / 60;
         var run = null;
         var grids = {};
         var targets = null;
@@ -1218,8 +1218,12 @@
                 }),
             };
         };
+        // Also safe during a run: the compositor keeps drawing the animated layers, and the restore below puts back the
+        // inline styles at the current point, underneath the animations.
         var sampling = function (fn) {
             var tilt = { rx: ctx.tilt.rx, ry: ctx.tilt.ry };
+            var hold = ctx.glideHold;
+            ctx.glideHold = false;
             ctx.sampling = true;
             ctx.tilt.rx = 0;
             ctx.tilt.ry = 0;
@@ -1230,6 +1234,10 @@
             built.timeline.progress(current, true);
             ctx.lastSignature = '';
             renderWorld(ctx);
+            ctx.glideHold = hold;
+            if (run) {
+                run.flips.forEach(function (flip) { flip.shown = null; });
+            }
             return result;
         };
 
@@ -1244,7 +1252,10 @@
             });
         };
 
-        // One scene per idle moment, nearest scenes first, only while nothing moves.
+        // One scene per idle moment, nearest scenes first, starting while the guest is still on the cover, so even
+        // the first swipes after opening it glide on the compositor. Sampling renders and restores within one task,
+        // so it shows nothing, also while layers are warming or a compositor glide runs; during a scripted glide it
+        // costs one frame per scene.
         var scheduleGrids = function (delay) {
             if (!canComposite || gridTimer) { return; }
             gridTimer = setTimeout(function () {
@@ -1252,8 +1263,7 @@
                 var missing = [];
                 for (var k = 0; k < snapPoints.length - 1; k++) { if (!grids[k]) { missing.push(k); } }
                 if (!missing.length) { return; }
-                if (run || touching || !ctx.active || ctx.root.classList.contains('is-warming')
-                    || Math.abs(trigger.progress - current) > 0.01) {
+                if (touching || !ctx.active) {
                     scheduleGrids(400);
                     return;
                 }
@@ -1307,15 +1317,44 @@
         };
 
         var progressAt = function (active, now) {
-            var elapsed = (now - active.start) / (1000 / 60);
+            var elapsed = (now - active.start) / FRAME;
             if (!(elapsed > 0)) { return active.from; }
             if (now - active.start >= active.duration) { return active.end; }
-            return active.target - active.gap * Math.exp(decay * elapsed);
+            var index = Math.floor(elapsed);
+            var path = active.path;
+            if (index >= path.length - 1) { return path[path.length - 1]; }
+            return path[index] + (path[index + 1] - path[index]) * (elapsed - index);
+        };
+
+        // The picture's path after the finger lifts, one entry per 60 Hz frame. The scroll keeps easing into the snap
+        // point for a moment, and the picture chases it with the same per-frame factor as the scripted glide, so its
+        // speed carries on from the drag. Aiming at the final scene at once made the speed jump to over twice its value
+        // in one frame, which read as a jolt although no frame was dropped. The scroll's ease starts at its own
+        // present speed; a scroll that has settled (or moves away) leaves the plain settle toward the target.
+        var simulatePath = function (from, target, plain) {
+            var left = plain ? 0 : target - trigger.progress;
+            var speed = trigger.getVelocity() / Math.max(trigger.end - trigger.start, 1) / 1000 * FRAME;
+            var ease = Math.abs(speed) > 1e-7 && speed * left > 0 ? clamp(left / speed, 2.5, 24) : 0;
+            var path = [from];
+            var picture = from;
+            var direction = target > from ? 1 : -1;
+            for (var n = 1; n <= 1200 && Math.abs(target - picture) > 1e-6; n++) {
+                var scroll = ease ? target - left * Math.exp(-n / ease) : target;
+                var next = scroll - (scroll - picture) * (1 - factor);
+                if ((next - picture) * direction < -1e-9) {
+                    return ease ? null : path;
+                }
+                picture = next;
+                path.push(picture);
+            }
+            return path;
         };
 
         var startRun = function (target) {
             if (!canComposite || touching || !ctx.active || ctx.root.classList.contains('is-warming')) { return; }
             stopRun(false);
+            // A resize can remeasure the layers after ScrollTrigger's refresh: such grids are stale, build them again.
+            if (layout() !== gridLayout) { onRefresh(); return; }
             var from = current;
             var gap = target - from;
             var low = Math.min(from, target);
@@ -1334,9 +1373,17 @@
             points.sort(function (a, b) { return gap > 0 ? a.p - b.p : b.p - a.p; });
             points.unshift(sampling(function () { return sampleAt(from); }));
 
-            var times = points.map(function (point) {
-                return Math.log(Math.abs(target - point.p) / Math.abs(gap)) / decay * (1000 / 60);
-            });
+            var path = simulatePath(from, target) || simulatePath(from, target, true);
+            var times = [0];
+            var step = 1;
+            for (var j = 1; j < points.length; j++) {
+                while (step < path.length && (path[step] - points[j].p) * (gap > 0 ? 1 : -1) < 0) { step++; }
+                if (step >= path.length) { break; }
+                var before = path[step - 1];
+                times.push((step - 1 + (points[j].p - before) / ((path[step] - before) || 1)) * FRAME);
+            }
+            points = points.slice(0, times.length);
+            if (points.length < 3) { return; }
             var duration = times[times.length - 1];
             var animations = [];
             var flips = [];
@@ -1361,15 +1408,19 @@
                 }
                 if (targetInfo.world) { shifted.push(targetInfo); }
             });
-            var start = document.timeline.currentTime;
+            // Chrome hands touch events to the page at the start of a frame, before this frame's tick. Counting from the
+            // frame that showed the starting point lets this frame already take its step; counting from now held the
+            // picture still for one frame right as the finger lifted.
+            var now = document.timeline.currentTime;
+            var start = lastFrame && lastFrame <= now && now - lastFrame < usualFrame * 2 ? lastFrame : now;
             animations.forEach(function (animation) { animation.startTime = start; });
             run = {
-                from: from, target: target, gap: gap, end: points[points.length - 1].p, start: start,
+                from: from, target: target, end: points[points.length - 1].p, start: start, path: path,
                 duration: duration, times: times, points: points, animations: animations, flips: flips,
                 shifted: shifted, index: 0,
             };
             ctx.glideHold = true;
-            advanceRun(start);
+            advanceRun(now);
         };
 
         var advanceRun = function (now) {
@@ -1412,21 +1463,18 @@
             if (index < 0) { return null; }
             return index < snapPoints.length ? snapPoints[index] : 1;
         };
-        var nearestPoint = function (value) {
-            return snapPoints.reduce(function (best, point) { return Math.abs(point - value) < Math.abs(best - value) ? point : best; }, snapPoints[0]);
-        };
         var onTouchStart = function () {
             touching = true;
             pending = null;
             stopRun(false);
         };
+        // The browser announces the scene it snaps to (scrollsnapchanging) only after the finger lifts, about 70 ms
+        // later on phones. Guessing the nearest scene before that aimed the picture back at the scene it was leaving,
+        // and it turned around as soon as the real target came: a visible jolt, worst on backward swipes. Until the
+        // announcement (or scrollend) the scripted glide simply keeps following the scroll.
         var onTouchEnd = function (event) {
             touching = !!(event.touches && event.touches.length);
-            if (touching) { return; }
-            if (pending === null && html.classList.contains('apeiron-depthscape-snap')) {
-                pending = nearestPoint(trigger.progress);
-            }
-            if (pending !== null) { startRun(pending); }
+            if (!touching && pending !== null) { startRun(pending); }
         };
         var onSnapChanging = function (event) {
             var target = snapProgress(event.snapTargetBlock);
@@ -1440,7 +1488,16 @@
             if (run && Math.abs(run.target - target) < 0.0005) { return; }
             if (Math.abs(target - current) > 0.002) { startRun(target); }
         };
+        // Grids hold values in timeline progress, so they stay valid while the stage size and the layer anchors stay
+        // the same (page load also refreshes ScrollTrigger, which would otherwise throw away grids built on the cover).
+        var layout = function () {
+            return ctx.size.width + 'x' + ctx.size.height + ':' + ctx.world.map(function (item) { return item.ax + ',' + item.ay; }).join(';');
+        };
+        var gridLayout = layout();
         var onRefresh = function () {
+            var now = layout();
+            if (now === gridLayout) { return; }
+            gridLayout = now;
             stopRun(false);
             grids = {};
             targets = null;
@@ -1453,7 +1510,7 @@
             snapHost.addEventListener('scrollsnapchanging', onSnapChanging);
             snapHost.addEventListener('scrollend', onScrollEnd);
             ScrollTrigger.addEventListener('refresh', onRefresh);
-            scheduleGrids(1200);
+            scheduleGrids(300);
         }
 
         return function () {

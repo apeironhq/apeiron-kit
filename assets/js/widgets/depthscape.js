@@ -541,6 +541,10 @@
     }
 
     function renderWorld(ctx) {
+        // A compositor glide (see setupGlide) owns the layers until it hands them back.
+        if (ctx.glideHold) {
+            return;
+        }
         var view = ctx.view;
         var breath = ctx.breath;
         var camera = {
@@ -555,7 +559,7 @@
         // A layer whose content the timeline has faded out (autoAlpha leaves visibility: hidden) draws nothing, so its
         // transform is not rewritten: on phones every rewritten layer costs style recalc and a compositor commit each
         // glide frame, and most layers of a scene are hidden. Warming draws hidden layers, so they keep their place then.
-        var warming = ctx.root.classList.contains('is-warming');
+        var warming = ctx.sampling || (!!ctx.root && ctx.root.classList.contains('is-warming'));
         var hiddenMask = '';
         ctx.world.forEach(function (item) {
             item.faded = !warming && !!item.inner && item.inner.style.visibility === 'hidden';
@@ -1083,6 +1087,10 @@
                 longFrames = 0;
                 usualFrame += (elapsed - usualFrame) * 0.2;
             }
+            if (run) {
+                advanceRun(frameTime);
+                return;
+            }
             var steps = clamp(usualFrame / (1000 / 60), 0.25, 4);
             var target = trigger.progress;
             var gap = target - current;
@@ -1145,7 +1153,320 @@
             }));
         }
 
+        // Compositor glide. A script-driven frame that is not ready in time holds the picture for a frame, and on
+        // phones that showed as small hitches. Once the scene a swipe lands on is known, the glide toward it runs as
+        // Web Animations on the compositor instead, so a busy main thread no longer holds the picture.
+        // The values come from the timeline itself, sampled ahead per scene (a grid, built while the page rests);
+        // keyframe times follow the same exponential settle, so the motion matches the scripted glide. The last
+        // sliver of the settle (under 1/GRID of a scene, sub-pixel motion) returns to the scripted glide.
+        // Gyro/pointer tilt stays live through the CSS translate property; visibility flips are written per frame.
+        // Pages whose layers also change every frame for other reasons (camera breath, wind, videos) keep the
+        // scripted glide only.
+        var GRID = 48;
+        var decay = Math.log(1 - factor);
+        var run = null;
+        var grids = {};
+        var targets = null;
+        var touching = false;
+        var pending = null;
+        var gridTimer = null;
+        var snapHost = scroller === window ? document : scroller;
+        var canComposite = !isEditMode() && markers.length > 0 && !ctx.videos.length
+            && toNumber(ctx.config.breath, 0) <= 0 && ctx.windStrength <= 0
+            && typeof html.animate === 'function' && !!document.timeline
+            && !!(window.CSS && window.CSS.supports && window.CSS.supports('translate', '1px 1px'));
+        var FALLBACK = { transform: 'none', opacity: '1', filter: 'none' };
+
+        var collectTargets = function () {
+            var seen = new Set();
+            var list = [];
+            ctx.world.forEach(function (item) {
+                if (seen.has(item.el)) { return; }
+                seen.add(item.el);
+                var computed = window.getComputedStyle(item.el);
+                list.push({
+                    el: item.el, item: item, world: true,
+                    tx: computed.getPropertyValue('--ds-tx').trim(), ty: computed.getPropertyValue('--ds-ty').trim(),
+                });
+            });
+            built.timeline.getChildren(true, true, false).forEach(function (tween) {
+                tween.targets().forEach(function (el) {
+                    if (el && el.nodeType === 1 && !seen.has(el)) {
+                        seen.add(el);
+                        list.push({ el: el, world: false });
+                    }
+                });
+            });
+            return list;
+        };
+
+        // Renders the timeline at p without tilt (tilt is added on top during a run) and reads every target's styles.
+        var sampleAt = function (p) {
+            built.timeline.progress(p, true);
+            ctx.lastSignature = '';
+            renderWorld(ctx);
+            return {
+                p: p,
+                view: { z: ctx.view.z, rx: ctx.view.rx, ry: ctx.view.ry, rz: ctx.view.rz },
+                values: targets.map(function (target) {
+                    var style = target.el.style;
+                    var transform = style.transform;
+                    if (target.world && target.tx) {
+                        transform = transform.replace('var(--ds-tx)', target.tx).replace('var(--ds-ty)', target.ty);
+                    }
+                    return { transform: transform, opacity: style.opacity, filter: style.filter, visibility: style.visibility };
+                }),
+            };
+        };
+        var sampling = function (fn) {
+            var tilt = { rx: ctx.tilt.rx, ry: ctx.tilt.ry };
+            ctx.sampling = true;
+            ctx.tilt.rx = 0;
+            ctx.tilt.ry = 0;
+            var result = fn();
+            ctx.sampling = false;
+            ctx.tilt.rx = tilt.rx;
+            ctx.tilt.ry = tilt.ry;
+            built.timeline.progress(current, true);
+            ctx.lastSignature = '';
+            renderWorld(ctx);
+            return result;
+        };
+
+        var buildGrid = function (segment) {
+            var from = snapPoints[segment];
+            var to = snapPoints[segment + 1];
+            targets = targets || collectTargets();
+            grids[segment] = sampling(function () {
+                var points = [];
+                for (var j = 0; j <= GRID; j++) { points.push(sampleAt(from + (to - from) * j / GRID)); }
+                return points;
+            });
+        };
+
+        // One scene per idle moment, nearest scenes first, only while nothing moves.
+        var scheduleGrids = function (delay) {
+            if (!canComposite || gridTimer) { return; }
+            gridTimer = setTimeout(function () {
+                gridTimer = null;
+                var missing = [];
+                for (var k = 0; k < snapPoints.length - 1; k++) { if (!grids[k]) { missing.push(k); } }
+                if (!missing.length) { return; }
+                if (run || touching || !ctx.active || ctx.root.classList.contains('is-warming')
+                    || Math.abs(trigger.progress - current) > 0.01) {
+                    scheduleGrids(400);
+                    return;
+                }
+                var here = current;
+                missing.sort(function (a, b) {
+                    return Math.abs((snapPoints[a] + snapPoints[a + 1]) / 2 - here) - Math.abs((snapPoints[b] + snapPoints[b + 1]) / 2 - here);
+                });
+                var go = function () {
+                    buildGrid(missing[0]);
+                    scheduleGrids(60);
+                };
+                if (typeof window.requestIdleCallback === 'function') {
+                    window.requestIdleCallback(go, { timeout: 500 });
+                } else {
+                    go();
+                }
+            }, typeof delay === 'number' ? delay : 300);
+        };
+
+        // Gyro/pointer tilt shifts each world plane in proportion to its depth (see projectLayer); during a run that
+        // shift is written to the translate property, which the compositor adds to the animated transform.
+        var tiltShift = function (item, view) {
+            if (!ctx.tilt.rx && !ctx.tilt.ry) { return ''; }
+            var depth = toNumber(item.depth, 0);
+            var distance = ctx.perspective - (depth + view.z);
+            if (distance < 1) { return ''; }
+            var magnify = ctx.perspective / distance;
+            var toRad = Math.PI / 180;
+            var dx = depth * (Math.sin((view.ry + ctx.tilt.ry) * toRad) - Math.sin(view.ry * toRad)) * magnify;
+            var dy = -depth * (Math.sin((view.rx + ctx.tilt.rx) * toRad) - Math.sin(view.rx * toRad)) * magnify;
+            if (view.rz) {
+                var roll = view.rz * toRad;
+                var rolled = dx * Math.cos(roll) - dy * Math.sin(roll);
+                dy = dx * Math.sin(roll) + dy * Math.cos(roll);
+                dx = rolled;
+            }
+            return dx.toFixed(2) + 'px ' + dy.toFixed(2) + 'px';
+        };
+
+        var stopRun = function (finished) {
+            if (!run) { return; }
+            var active = run;
+            run = null;
+            current = finished ? active.end : progressAt(active, document.timeline.currentTime);
+            active.animations.forEach(function (animation) { animation.cancel(); });
+            active.shifted.forEach(function (target) { target.el.style.translate = ''; });
+            ctx.glideHold = false;
+            built.timeline.progress(current, true);
+            ctx.lastSignature = '';
+            renderWorld(ctx);
+        };
+
+        var progressAt = function (active, now) {
+            var elapsed = (now - active.start) / (1000 / 60);
+            if (!(elapsed > 0)) { return active.from; }
+            if (now - active.start >= active.duration) { return active.end; }
+            return active.target - active.gap * Math.exp(decay * elapsed);
+        };
+
+        var startRun = function (target) {
+            if (!canComposite || touching || !ctx.active || ctx.root.classList.contains('is-warming')) { return; }
+            stopRun(false);
+            var from = current;
+            var gap = target - from;
+            var low = Math.min(from, target);
+            var high = Math.max(from, target);
+            var points = [];
+            for (var k = 0; k < snapPoints.length - 1; k++) {
+                if (snapPoints[k + 1] <= low || snapPoints[k] >= high) { continue; }
+                if (!grids[k]) { scheduleGrids(); return; }
+                grids[k].forEach(function (point) {
+                    if (point.p > low + 1e-7 && point.p < high - 1e-7 && !points.some(function (other) { return Math.abs(other.p - point.p) < 1e-7; })) {
+                        points.push(point);
+                    }
+                });
+            }
+            if (points.length < 2) { return; }
+            points.sort(function (a, b) { return gap > 0 ? a.p - b.p : b.p - a.p; });
+            points.unshift(sampling(function () { return sampleAt(from); }));
+
+            var times = points.map(function (point) {
+                return Math.log(Math.abs(target - point.p) / Math.abs(gap)) / decay * (1000 / 60);
+            });
+            var duration = times[times.length - 1];
+            var animations = [];
+            var flips = [];
+            var shifted = [];
+            targets.forEach(function (targetInfo, index) {
+                var frames = points.map(function (point, j) { return { offset: times[j] / duration }; });
+                var used = false;
+                ['transform', 'opacity', 'filter'].forEach(function (prop) {
+                    var values = points.map(function (point) { return point.values[index][prop] || FALLBACK[prop]; });
+                    var varies = values.some(function (value) { return value !== values[0]; });
+                    if (varies || (targetInfo.world && prop === 'transform')) {
+                        values.forEach(function (value, j) { frames[j][prop] = value; });
+                        used = true;
+                    }
+                });
+                if (used) {
+                    animations.push(targetInfo.el.animate(frames, { duration: duration, fill: 'forwards', easing: 'linear' }));
+                }
+                var visibility = points.map(function (point) { return point.values[index].visibility; });
+                if (visibility.some(function (value) { return value !== visibility[0]; })) {
+                    flips.push({ el: targetInfo.el, values: visibility, shown: targetInfo.el.style.visibility });
+                }
+                if (targetInfo.world) { shifted.push(targetInfo); }
+            });
+            var start = document.timeline.currentTime;
+            animations.forEach(function (animation) { animation.startTime = start; });
+            run = {
+                from: from, target: target, gap: gap, end: points[points.length - 1].p, start: start,
+                duration: duration, times: times, points: points, animations: animations, flips: flips,
+                shifted: shifted, index: 0,
+            };
+            ctx.glideHold = true;
+            advanceRun(start);
+        };
+
+        var advanceRun = function (now) {
+            var active = run;
+            var elapsed = now - active.start;
+            if (elapsed >= active.duration) {
+                stopRun(true);
+                scheduleGrids();
+                return;
+            }
+            current = progressAt(active, now);
+            var times = active.times;
+            while (active.index < times.length - 2 && times[active.index + 1] <= elapsed) { active.index++; }
+            var j = active.index;
+            var share = clamp((elapsed - times[j]) / Math.max(times[j + 1] - times[j], 1e-6), 0, 1);
+            var a = active.points[j].view;
+            var b = active.points[j + 1].view;
+            var view = {
+                z: a.z + (b.z - a.z) * share, rx: a.rx + (b.rx - a.rx) * share,
+                ry: a.ry + (b.ry - a.ry) * share, rz: a.rz + (b.rz - a.rz) * share,
+            };
+            active.shifted.forEach(function (target) {
+                var shift = tiltShift(target.item, view);
+                if (target.el.style.translate !== shift) { target.el.style.translate = shift; }
+            });
+            // A layer counts as shown between two samples when either side shows it, like discrete CSS interpolation.
+            active.flips.forEach(function (flip) {
+                var before = flip.values[j];
+                var after = flip.values[j + 1];
+                var value = after !== 'hidden' ? after : before;
+                if (flip.shown !== value) {
+                    flip.el.style.visibility = value;
+                    flip.shown = value;
+                }
+            });
+        };
+
+        var snapProgress = function (marker) {
+            var index = markers.indexOf(marker);
+            if (index < 0) { return null; }
+            return index < snapPoints.length ? snapPoints[index] : 1;
+        };
+        var nearestPoint = function (value) {
+            return snapPoints.reduce(function (best, point) { return Math.abs(point - value) < Math.abs(best - value) ? point : best; }, snapPoints[0]);
+        };
+        var onTouchStart = function () {
+            touching = true;
+            pending = null;
+            stopRun(false);
+        };
+        var onTouchEnd = function (event) {
+            touching = !!(event.touches && event.touches.length);
+            if (touching) { return; }
+            if (pending === null && html.classList.contains('apeiron-depthscape-snap')) {
+                pending = nearestPoint(trigger.progress);
+            }
+            if (pending !== null) { startRun(pending); }
+        };
+        var onSnapChanging = function (event) {
+            var target = snapProgress(event.snapTargetBlock);
+            if (target === null) { return; }
+            pending = target;
+            if (!touching && (!run || Math.abs(run.target - target) > 1e-7)) { startRun(target); }
+        };
+        var onScrollEnd = function () {
+            if (touching) { return; }
+            var target = trigger.progress;
+            if (run && Math.abs(run.target - target) < 0.0005) { return; }
+            if (Math.abs(target - current) > 0.002) { startRun(target); }
+        };
+        var onRefresh = function () {
+            stopRun(false);
+            grids = {};
+            targets = null;
+            scheduleGrids(600);
+        };
+        if (canComposite) {
+            window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true });
+            window.addEventListener('touchend', onTouchEnd, { passive: true, capture: true });
+            window.addEventListener('touchcancel', onTouchEnd, { passive: true, capture: true });
+            snapHost.addEventListener('scrollsnapchanging', onSnapChanging);
+            snapHost.addEventListener('scrollend', onScrollEnd);
+            ScrollTrigger.addEventListener('refresh', onRefresh);
+            scheduleGrids(1200);
+        }
+
         return function () {
+            if (canComposite) {
+                stopRun(false);
+                clearTimeout(gridTimer);
+                window.removeEventListener('touchstart', onTouchStart, { capture: true });
+                window.removeEventListener('touchend', onTouchEnd, { capture: true });
+                window.removeEventListener('touchcancel', onTouchEnd, { capture: true });
+                snapHost.removeEventListener('scrollsnapchanging', onSnapChanging);
+                snapHost.removeEventListener('scrollend', onScrollEnd);
+                ScrollTrigger.removeEventListener('refresh', onRefresh);
+            }
             gsap.ticker.remove(tick);
             ScrollTrigger.removeEventListener('refresh', placeMarkers);
             html.classList.remove('apeiron-depthscape-snap');

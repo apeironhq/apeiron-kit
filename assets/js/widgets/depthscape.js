@@ -1737,6 +1737,7 @@
             return;
         }
         ctx.coverAnnounced = true;
+        if (ctx.revealCoverAudio) { ctx.revealCoverAudio(); }
 
         var openedEventName = 'apeiron:depthscape:opened';
         document.dispatchEvent(new window.CustomEvent('apeiron:cover:opening', {
@@ -1760,10 +1761,46 @@
         };
 
         ctx.root.addEventListener('click', onClick);
+        var stopCoverAudioGate = setupCoverAudioGate(ctx);
 
         return function () {
             ctx.root.removeEventListener('click', onClick);
+            stopCoverAudioGate();
         };
+    }
+
+    // A first scene with an "#ds-next" button acts as the invitation cover. Like the Sampul overlay, it keeps
+    // the Tombol Audio icon out of sight until the cover is opened (button press or scrolling past it).
+    function setupCoverAudioGate(ctx) {
+        var html = document.documentElement;
+        var scroll = ctx.state.scroll;
+        var className = 'apeiron-depthscape-cover-closed';
+        if (isEditMode() || !scroll || ctx.coverAnnounced || scroll.trigger.progress > 0.02
+            || !ctx.root.querySelector('a[href="#ds-next"]')
+            || document.querySelector('.elementor-widget-apeiron-cover')
+            || scroll.trigger.start - scrollPosition(scroll.scroller) >= window.innerHeight * 0.6) {
+            return function () {};
+        }
+
+        // Read the scroll position itself: this capture listener runs before ScrollTrigger updates its progress.
+        var onScroll = function () {
+            var current = ctx.state.scroll;
+            var trigger = current && current.trigger;
+            if (trigger && scrollPosition(current.scroller) > trigger.start + (trigger.end - trigger.start) * 0.02) {
+                reveal();
+            }
+        };
+        var reveal = function () {
+            html.classList.remove(className);
+            document.removeEventListener('scroll', onScroll, true);
+            ctx.revealCoverAudio = null;
+        };
+
+        html.classList.add(className);
+        document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+        ctx.revealCoverAudio = reveal;
+
+        return reveal;
     }
 
     function refreshMotionPreference() {

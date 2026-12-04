@@ -1737,7 +1737,7 @@
             return;
         }
         ctx.coverAnnounced = true;
-        if (ctx.finishCoverPass) { ctx.finishCoverPass(false); }
+        if (ctx.finishCoverPass) { ctx.finishCoverPass(false, true); }
 
         var openedEventName = 'apeiron:depthscape:opened';
         document.dispatchEvent(new window.CustomEvent('apeiron:cover:opening', {
@@ -1779,21 +1779,49 @@
             return function () {};
         }
 
-        // Read the scroll position itself: this capture listener runs before ScrollTrigger updates its progress.
+        // The cover's own "#ds-next" buttons are the ones on screen while the cover is shown. Like the reference
+        // design, they are hidden once the cover has been opened, so scrolling back up shows the names only.
+        var coverLinks = null;
+        var findCoverLinks = function () {
+            return Array.prototype.filter.call(ctx.root.querySelectorAll('a[href="#ds-next"]'), function (link) {
+                var rect = link.getBoundingClientRect();
+                if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= window.innerHeight
+                    || rect.right <= 0 || rect.left >= window.innerWidth) {
+                    return false;
+                }
+                for (var node = link; node && node !== ctx.root; node = node.parentElement) {
+                    var style = window.getComputedStyle(node);
+                    if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) < 0.05) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        };
+
+        // Read the scroll position itself: this capture listener runs before ScrollTrigger updates its progress,
+        // so the stage still shows the cover when the cover buttons are looked up on the first scroll.
         var onScroll = function () {
             var current = ctx.state.scroll;
             var trigger = current && current.trigger;
+            if (!coverLinks) { coverLinks = findCoverLinks(); }
             if (trigger && scrollPosition(current.scroller) > trigger.start + (trigger.end - trigger.start) * 0.02) {
-                finish(true);
+                finish(true, true);
             }
         };
-        var finish = function (announce) {
+        var finish = function (announce, hideLinks) {
             document.removeEventListener('scroll', onScroll, true);
             ctx.finishCoverPass = null;
             if (ctx.root.classList.contains('is-cover-passed')) {
                 return;
             }
             ctx.root.classList.add('is-cover-passed');
+            if (hideLinks) {
+                (coverLinks || findCoverLinks()).forEach(function (link) {
+                    var widget = link.closest('.elementor-widget');
+                    (widget && ctx.root.contains(widget) ? widget : link).classList.add('is-ds-cover-done');
+                });
+            }
             if (announce && typeof window.CustomEvent === 'function') {
                 document.dispatchEvent(new window.CustomEvent('apeiron:cover:passed', {
                     detail: { cover: ctx.root, id: ctx.root.id || '' },
@@ -1804,7 +1832,7 @@
         // Opened already, or the page was loaded past the cover: there is nothing left to wait for.
         if (ctx.coverAnnounced || scroll.trigger.progress > 0.02
             || scroll.trigger.start - scrollPosition(scroll.scroller) >= window.innerHeight * 0.6) {
-            finish(true);
+            finish(true, false);
             return function () {};
         }
 

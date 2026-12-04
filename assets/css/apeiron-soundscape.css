@@ -10,6 +10,42 @@ body:not(.elementor-editor-active) .elementor-widget-apeiron-soundscape.apeiron-
 	pointer-events: none;
 }
 
+/* Revealed with a short delay and a soft fade/grow instead of popping in on the press. The individual
+   scale/translate properties leave the widget's own transform alone. */
+body:not(.elementor-editor-active) .elementor-widget-apeiron-soundscape.apeiron-soundscape-after-cover.is-cover-revealed {
+	animation: apeironSoundCoverReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards;
+}
+
+@keyframes apeironSoundCoverReveal {
+	from {
+		opacity: 0;
+		scale: 0.6;
+		translate: 0 12px;
+	}
+
+	to {
+		opacity: 1;
+		scale: 1;
+		translate: 0 0;
+	}
+}
+
+@keyframes apeironSoundCoverFade {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body:not(.elementor-editor-active) .elementor-widget-apeiron-soundscape.apeiron-soundscape-after-cover.is-cover-revealed {
+		animation-name: apeironSoundCoverFade;
+	}
+}
+
 .elementor-widget-apeiron-soundscape .apeiron-soundscape-player {
 	--apeiron-soundscape-bg: #f7f7fb;
 	--apeiron-soundscape-hover-bg: #eef6fa;

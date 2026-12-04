@@ -406,6 +406,15 @@
     pointer-events: none;
 }
 
+/* The cover's "#ds-next" button once the cover has been opened: depthscape.js marks it, and it fades out in
+   place (no layout shift), so scrolling back up shows the cover without the open button. */
+.apeiron-depthscape .is-ds-cover-done {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
 /* "Meluncur" motion: depthscape.js adds one invisible snap point per scene while the story is on screen. */
 /* scroll-padding is reset because WordPress pads it for the admin bar, which would shift every scene. */
 html.apeiron-depthscape-snap {

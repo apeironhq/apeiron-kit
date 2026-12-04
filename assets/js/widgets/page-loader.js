@@ -122,6 +122,15 @@
     }
   }
 
+  // Paralaks 2.5D (depthscape) decodes and prepares its pictures after the page's load event; a tap on the cover
+  // before it finishes stutters. It is done once it has is-ready (or is-static) and is no longer warming.
+  function depthscapePending() {
+    return Array.prototype.some.call(document.querySelectorAll('.apeiron-depthscape'), function (root) {
+      var done = root.classList.contains('is-ready') || root.classList.contains('is-static');
+      return !done || root.classList.contains('is-warming');
+    });
+  }
+
   function emit(root, name, detail) {
     if (typeof window.CustomEvent !== 'function') {
       return;
@@ -358,6 +367,14 @@
     if (this.finished || this.readyTimer) {
       return;
     }
+    if (depthscapePending()) {
+      var waiting = this;
+      window.clearTimeout(this.depthscapeTimer);
+      this.depthscapeTimer = window.setTimeout(function () {
+        waiting.handleReady();
+      }, 100);
+      return;
+    }
 
     this.ready = true;
     var sequenceDuration = TEXT_SEQUENCE_DURATION + TEXT_EXIT_DURATION;
@@ -396,6 +413,7 @@
     window.clearTimeout(this.textExitTimer);
     window.clearTimeout(this.textHideTimer);
     window.clearTimeout(this.loadingTimer);
+    window.clearTimeout(this.depthscapeTimer);
     window.removeEventListener('load', this.onWindowLoad);
     this.root.dataset.apeironPageLoaderState = reason === 'timeout' ? 'timed-out' : 'complete';
 
@@ -507,6 +525,7 @@
     window.clearTimeout(this.textExitTimer);
     window.clearTimeout(this.textHideTimer);
     window.clearTimeout(this.loadingTimer);
+    window.clearTimeout(this.depthscapeTimer);
     window.removeEventListener('load', this.onWindowLoad);
     window.removeEventListener('pagehide', this.onPageHide);
     if (this.overlay) {

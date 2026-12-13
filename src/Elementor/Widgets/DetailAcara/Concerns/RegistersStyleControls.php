@@ -200,6 +200,7 @@ trait RegistersStyleControls {
 		$this->add_da_color( 'banner_text', __( 'Warna Teks Strip', 'apeiron-kit' ), '--da-banner-text' );
 		$this->add_da_color( 'banner_day', __( 'Warna Angka Tanggal', 'apeiron-kit' ), '--da-banner-day' );
 		$this->add_da_color( 'banner_ring', __( 'Warna Cincin', 'apeiron-kit' ), '--da-ring' );
+		$this->add_da_color( 'banner_hole', __( 'Warna Lubang', 'apeiron-kit' ), '--da-hole' );
 		$this->end_controls_section();
 
 		// Status.

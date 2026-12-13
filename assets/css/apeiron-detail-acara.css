@@ -692,7 +692,7 @@
 
 /* ---------- Kartu Kalender (layout key "banner") ----------
  * Each event is a tear-off desk-calendar page:
- *   two binding rings (.__binding, one <i> per ring: ::before = wire arch, ::after = punched hole)
+ *   two binding rings (.__binding, one <i> per ring: ::before = wire loop, ::after = punched hole)
  *   navy month strip (month + year), huge centred day, weekday, event name + status,
  *   a dashed tear line, then the details and buttons.
  * The stub and body use display: contents so the date parts, name row, details and buttons all
@@ -780,8 +780,9 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
-	margin: var(--da-space) var(--da-pad) 0;
+	gap: 4px;
+	/* Close to the weekday: day, weekday, name and status read as one group. */
+	margin: 10px var(--da-pad) 0;
 	text-align: center;
 }
 
@@ -822,36 +823,41 @@
 .apeiron-detail-acara--banner .apeiron-detail-acara__binding i {
 	position: relative;
 	display: block;
-	width: 12px;
-	height: 28px;
+	width: 10px;
+	height: 24px;
 }
 
-/* Punched hole. */
-.apeiron-detail-acara--banner .apeiron-detail-acara__binding i::after {
-	content: "";
-	position: absolute;
-	top: 14px;
-	left: -1px;
-	width: 14px;
-	height: 14px;
-	border: 2px solid rgba(0, 0, 0, 0.25);
-	border-radius: 50%;
-	background: var(--apeiron-surface-soft, #f9fafb);
-	box-sizing: border-box;
-}
-
-/* Wire arch over the edge, legs ending in the hole. */
+/*
+ * Wire loop: comes over the top edge of the page (12px below the binding's top) and goes down
+ * into the hole; the hole is painted on top of it, so the wire disappears into the paper.
+ */
 .apeiron-detail-acara--banner .apeiron-detail-acara__binding i::before {
 	content: "";
 	position: absolute;
-	z-index: 1;
 	top: 0;
-	left: 1px;
-	width: 10px;
-	height: 21px;
-	border: 2.5px solid var(--da-ring);
+	left: 1.5px;
+	width: 7px;
+	height: 20px;
+	border: 2px solid var(--da-ring);
 	border-bottom: 0;
-	border-radius: 5px 5px 0 0;
+	border-radius: 3.5px 3.5px 0 0;
+	box-sizing: border-box;
+}
+
+/* Punched hole: small, inside the page a little below its edge, dark because it shows the sheets behind. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__binding i::after {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	top: 15px;
+	left: 0;
+	width: 10px;
+	height: 10px;
+	/* Round, white so it shows on the strip, with a darker rim; opaque so the wire vanishes into it. */
+	border: 1.5px solid #04202f;
+	border-color: color-mix(in srgb, var(--da-banner-bg) 55%, #000);
+	border-radius: 50%;
+	background: var(--da-hole, #ffffff);
 	box-sizing: border-box;
 }
 
@@ -872,6 +878,10 @@
 
 /* Over: grey strip and quiet date. */
 .apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done::before { background: var(--da-done, var(--apeiron-text-faint, #98a2b3)); }
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__binding i::after {
+	border-color: #5b6372;
+	border-color: color-mix(in srgb, var(--da-done, var(--apeiron-text-faint, #98a2b3)) 55%, #000);
+}
 .apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__day,
 .apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__name { color: var(--da-muted); }
 

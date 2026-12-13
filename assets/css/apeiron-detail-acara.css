@@ -1,0 +1,962 @@
+/**
+ * Apeiron Kit - Detail Acara
+ * Event cards in the shared Apeiron look (Rubik, 8px radius, thin borders, flat colours, no shadows).
+ * Sizes follow the widget's own width (container queries):
+ *   phone   < 520px  date strip on top, calendar button full width;
+ *   tablet  520-767  date column on the left;
+ *   desktop >= 768   wider date column and roomier body.
+ */
+
+.elementor-widget-apeiron-detail-acara {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.apeiron-detail-acara {
+	--da-title: var(--apeiron-text, #1d2939);
+	--da-subtitle: var(--apeiron-text-muted, #475467);
+	--da-header-gap: 18px;
+	--da-tab-track: var(--apeiron-surface-soft, #f9fafb);
+	--da-tab-text: var(--apeiron-text-muted, #475467);
+	--da-tab-active-bg: var(--apeiron-primary, #083c57);
+	--da-tab-active-text: #ffffff;
+	--da-card-bg: var(--apeiron-dashboard-surface, #ffffff);
+	--da-card-border: var(--apeiron-border, #eaecf0);
+	--da-radius: var(--apeiron-radius, 8px);
+	--da-notch: 9px;
+	--da-gap: var(--apeiron-space-cards, 14px);
+	--da-stub-bg: var(--apeiron-primary, #083c57);
+	--da-stub-text: #ffffff;
+	--da-name: var(--apeiron-text, #1d2939);
+	--da-text: var(--apeiron-text-label, #344054);
+	--da-muted: var(--apeiron-text-muted, #475467);
+	--da-accent: var(--apeiron-primary, #083c57);
+	--da-icon-bg: var(--apeiron-primary-soft, #f3f7fa);
+	--da-btn-bg: var(--apeiron-primary, #083c57);
+	--da-btn-bg-hover: var(--apeiron-primary-dark, #062a3d);
+	--da-btn-text: #ffffff;
+	--da-btn-soft-bg: var(--apeiron-dashboard-surface, #ffffff);
+	--da-btn-soft-text: var(--apeiron-text, #1d2939);
+	--da-btn-radius: var(--apeiron-radius, 8px);
+	--da-status-text: var(--apeiron-primary, #083c57);
+	--da-live: var(--apeiron-primary, #083c57);
+	--da-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	position: relative;
+	width: 100%;
+	min-width: 0;
+	container-type: inline-size;
+	color: var(--da-text);
+	font-family: var(--apeiron-dashboard-font-family, "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	font-size: var(--apeiron-font-size-body, 13px);
+	font-weight: var(--apeiron-font-weight-body, 400);
+	line-height: var(--apeiron-line-height-body, 1.5);
+	-webkit-tap-highlight-color: transparent;
+}
+
+.apeiron-detail-acara,
+.apeiron-detail-acara *,
+.apeiron-detail-acara *::before,
+.apeiron-detail-acara *::after {
+	box-sizing: border-box;
+}
+
+.apeiron-detail-acara :where(h2, h3, h4, p, span, strong, a, button, li) {
+	font-family: inherit;
+	letter-spacing: 0;
+}
+
+.apeiron-detail-acara [hidden] { display: none !important; }
+
+/* ---------- Judul ---------- */
+
+.apeiron-detail-acara__header {
+	display: grid;
+	gap: 8px;
+	margin-bottom: var(--da-header-gap);
+	text-align: center;
+}
+
+.apeiron-detail-acara__title {
+	margin: 0;
+	padding: 0;
+	color: var(--da-title);
+	font-size: var(--apeiron-font-size-section, 18px);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.apeiron-detail-acara__subtitle {
+	margin: 0;
+	color: var(--da-subtitle);
+	font-size: inherit;
+	line-height: 1.5;
+}
+
+/* ---------- Tab ---------- */
+
+.apeiron-detail-acara__tabs {
+	position: relative;
+	display: flex;
+	gap: 2px;
+	width: 100%;
+	margin: 0 0 var(--da-gap);
+	padding: 3px;
+	border: 1px solid var(--da-card-border);
+	border-radius: var(--da-radius);
+	background: var(--da-tab-track);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.apeiron-detail-acara__tabs::-webkit-scrollbar { display: none; }
+
+.apeiron-detail-acara__tab-indicator {
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	left: 0;
+	width: 0;
+	border-radius: calc(var(--da-radius) - 2px);
+	background: var(--da-tab-active-bg);
+	transition: transform 0.35s var(--da-ease), width 0.35s var(--da-ease);
+	pointer-events: none;
+}
+
+.apeiron-detail-acara__tab {
+	position: relative;
+	z-index: 1;
+	flex: 1 0 auto;
+	min-height: 36px;
+	margin: 0;
+	padding: 8px 14px;
+	border: 0;
+	border-radius: calc(var(--da-radius) - 2px);
+	background: transparent;
+	color: var(--da-tab-text);
+	font-size: var(--apeiron-font-size-body, 13px);
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+	box-shadow: none;
+	cursor: pointer;
+	transition: color 0.2s ease;
+}
+
+.apeiron-detail-acara__tab:is(:hover, :focus, :active) {
+	background: transparent;
+	color: var(--da-title);
+	box-shadow: none;
+}
+
+.apeiron-detail-acara__tab.is-active,
+.apeiron-detail-acara__tab.is-active:is(:hover, :focus, :active) { color: var(--da-tab-active-text); }
+
+.apeiron-detail-acara__tab:focus-visible { outline: 2px solid var(--da-accent); outline-offset: 1px; }
+
+/* Before JS measures the indicator, show the active tab with its own background. */
+.apeiron-detail-acara:not(.is-ready) .apeiron-detail-acara__tab.is-active { background: var(--da-tab-active-bg); }
+
+.apeiron-detail-acara__dots {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 12px;
+}
+
+.apeiron-detail-acara__dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--da-dot, var(--da-card-border));
+	transition: width 0.3s var(--da-ease), background-color 0.3s ease;
+}
+
+.apeiron-detail-acara__dot.is-active { width: 18px; background: var(--da-dot-active, var(--da-accent)); }
+
+/* ---------- Kartu ---------- */
+
+/*
+ * One spacing scale for every layout:
+ *   --da-pad   = inner padding of a card, equal on all four sides;
+ *   --da-space = space between the card's sections (name, details, buttons) and around dividers.
+ */
+.apeiron-detail-acara__events {
+	--da-pad: 20px;
+	--da-space: 16px;
+	display: grid;
+	gap: var(--da-gap);
+	min-width: 0;
+}
+
+.apeiron-detail-acara--tabs .apeiron-detail-acara__events { touch-action: pan-y; }
+
+.apeiron-detail-acara__ticket {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
+	border-radius: var(--da-radius);
+	background: transparent;
+	box-shadow: none;
+	overflow: hidden;
+}
+
+/*
+ * Ticket notches: real see-through holes cut with masks where the date part meets the body,
+ * so any page background shows through. The body draws a thin ring along each cut edge.
+ * Phone: holes left and right of the horizontal tear line. Tablet/desktop: top and bottom.
+ */
+.apeiron-detail-acara__stub {
+	border-radius: var(--da-radius) var(--da-radius) 0 0;
+	-webkit-mask:
+		radial-gradient(circle at 0 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) left / 51% 100% no-repeat,
+		radial-gradient(circle at 100% 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) right / 51% 100% no-repeat;
+	mask:
+		radial-gradient(circle at 0 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) left / 51% 100% no-repeat,
+		radial-gradient(circle at 100% 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+
+.apeiron-detail-acara__body {
+	-webkit-mask:
+		radial-gradient(circle at 0 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) left / 51% 100% no-repeat,
+		radial-gradient(circle at 100% 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) right / 51% 100% no-repeat;
+	mask:
+		radial-gradient(circle at 0 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) left / 51% 100% no-repeat,
+		radial-gradient(circle at 100% 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+
+.apeiron-detail-acara__body::before,
+.apeiron-detail-acara__body::after {
+	content: "";
+	position: absolute;
+	top: calc(-1 * var(--da-notch) - 1px);
+	width: calc(2 * var(--da-notch) + 2px);
+	height: calc(2 * var(--da-notch) + 2px);
+	border: 1px solid var(--da-card-border);
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.apeiron-detail-acara__body::before { left: calc(-1 * var(--da-notch) - 1px); }
+.apeiron-detail-acara__body::after { right: calc(-1 * var(--da-notch) - 1px); }
+
+/* Tanggal: satu baris di HP. */
+.apeiron-detail-acara__stub {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 12px 16px;
+	background: var(--da-stub-bg);
+	color: var(--da-stub-text);
+	text-align: center;
+}
+
+.apeiron-detail-acara__weekday,
+.apeiron-detail-acara__month,
+.apeiron-detail-acara__year {
+	font-size: var(--apeiron-font-size-small, 12px);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.apeiron-detail-acara__year { opacity: 0.72; }
+
+.apeiron-detail-acara__day {
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Garis sobek tiket. */
+.apeiron-detail-acara__perf {
+	display: block;
+	height: 0;
+	margin: 0 16px;
+	border-top: 1px dashed var(--da-card-border);
+}
+
+.apeiron-detail-acara__body {
+	position: relative;
+	/* Flex (not grid) so the closed map's negative margin can cancel the gap above it. */
+	display: flex;
+	flex-direction: column;
+	gap: var(--da-space);
+	min-width: 0;
+	padding: var(--da-pad);
+	border: 1px solid var(--da-card-border);
+	border-top: 0;
+	border-radius: 0 0 var(--da-radius) var(--da-radius);
+	background: var(--da-card-bg);
+}
+
+.apeiron-detail-acara__top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.apeiron-detail-acara__name {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	color: var(--da-name);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.apeiron-detail-acara__name-icon {
+	display: inline-flex;
+	color: var(--da-accent);
+	font-size: 1em;
+}
+
+.apeiron-detail-acara__name-icon svg { width: 1em; height: 1em; fill: currentColor; }
+
+.apeiron-detail-acara__status {
+	display: inline-block;
+	color: var(--da-status-text);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+	animation: apeiron-da-fade 0.3s ease both;
+}
+
+/* Happening now: a small dot before the words pulses gently; the words stay still. */
+.apeiron-detail-acara__status.is-live { color: var(--da-live); }
+
+.apeiron-detail-acara__status.is-live::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	vertical-align: 0.1em;
+	animation: apeiron-da-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes apeiron-da-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.4; }
+}
+.apeiron-detail-acara__status.is-done { color: var(--da-done, var(--apeiron-text-faint, #98a2b3)); }
+
+.apeiron-detail-acara__meta {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--apeiron-font-size-body, 13px);
+	line-height: 1.5;
+}
+
+.apeiron-detail-acara__meta li {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	align-items: start;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.apeiron-detail-acara__meta-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: var(--da-radius);
+	background: var(--da-icon-bg);
+	color: var(--da-accent);
+}
+
+.apeiron-detail-acara__meta-icon svg { width: 15px; height: 15px; }
+
+.apeiron-detail-acara__meta li > span:last-child {
+	min-width: 0;
+	padding-top: 4px;
+	overflow-wrap: anywhere;
+}
+
+.apeiron-detail-acara__venue {
+	display: block;
+	color: var(--da-name);
+	font-weight: 500;
+}
+
+.apeiron-detail-acara__address {
+	display: block;
+	color: var(--da-muted);
+}
+
+.apeiron-detail-acara__note > span:last-child { color: var(--da-muted); }
+
+/* ---------- Tombol ---------- */
+
+.apeiron-detail-acara__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-top: var(--da-space);
+	border-top: 1px solid var(--da-card-border);
+}
+
+.apeiron-detail-acara__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 0;
+	min-height: 38px;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid var(--da-btn-border, var(--da-card-border));
+	border-radius: var(--da-btn-radius);
+	background: var(--da-btn-soft-bg);
+	color: var(--da-btn-soft-text);
+	font-size: var(--apeiron-font-size-body, 13px);
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	white-space: nowrap;
+	box-shadow: none;
+	cursor: pointer;
+	transition: background-color var(--apeiron-transition, 0.2s ease), border-color var(--apeiron-transition, 0.2s ease), color var(--apeiron-transition, 0.2s ease);
+}
+
+.apeiron-detail-acara__btn svg { flex: 0 0 auto; width: 16px; height: 16px; }
+.apeiron-detail-acara__btn span { overflow: hidden; text-overflow: ellipsis; }
+
+.apeiron-detail-acara__btn:is(:hover, :focus, :active) {
+	border-color: var(--apeiron-border-hover, rgba(8, 60, 87, 0.16));
+	background: var(--da-btn-soft-bg-hover, var(--apeiron-surface-soft, #f9fafb));
+	color: var(--da-btn-soft-text);
+	text-decoration: none;
+	box-shadow: none;
+	transform: none;
+}
+
+.apeiron-detail-acara__btn:focus-visible { outline: 2px solid var(--da-accent); outline-offset: 1px; }
+
+.apeiron-detail-acara__btn--primary,
+.apeiron-detail-acara__btn--primary:focus {
+	border-color: transparent;
+	background: var(--da-btn-bg);
+	color: var(--da-btn-text);
+}
+
+.apeiron-detail-acara__btn--primary:is(:hover, :active) {
+	border-color: transparent;
+	background: var(--da-btn-bg-hover);
+	color: var(--da-btn-text);
+}
+
+.apeiron-detail-acara__btn--icon { width: 38px; padding: 0; }
+
+.apeiron-detail-acara__btn[data-action="map"][aria-expanded="true"] {
+	border-color: var(--da-accent);
+	color: var(--da-accent);
+}
+
+/* ---------- Menu kalender ---------- */
+
+/* The wrapper dissolves so the menu opens as its own full-width row under the buttons. */
+.apeiron-detail-acara__calendar { display: contents; }
+
+.apeiron-detail-acara__menu {
+	order: 99;
+	flex: 1 0 100%;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid var(--da-card-border);
+	border-radius: var(--da-radius);
+	background: var(--da-card-bg);
+	box-shadow: none;
+	animation: apeiron-da-drop 0.2s ease both;
+}
+
+.apeiron-detail-acara__menu-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	margin: 0;
+	padding: 10px;
+	border: 0;
+	border-radius: calc(var(--da-radius) - 2px);
+	background: transparent;
+	color: var(--da-name);
+	font-size: var(--apeiron-font-size-body, 13px);
+	font-weight: 500;
+	line-height: 1.2;
+	text-align: left;
+	text-decoration: none;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.apeiron-detail-acara__menu-item svg { width: 16px; height: 16px; color: var(--da-accent); }
+
+.apeiron-detail-acara__menu-item:is(:hover, :focus, :active) {
+	background: var(--apeiron-surface-soft, #f9fafb);
+	color: var(--da-name);
+	text-decoration: none;
+	box-shadow: none;
+}
+
+/* ---------- Peta: tinggi dianimasikan, iframe dibuat saat pertama dibuka ---------- */
+
+.apeiron-detail-acara__map {
+	display: grid;
+	grid-template-rows: 0fr;
+	margin-top: calc(-1 * var(--da-space));
+	transition: grid-template-rows 0.4s var(--da-ease), margin-top 0.4s var(--da-ease);
+}
+
+.apeiron-detail-acara__map.is-open {
+	grid-template-rows: 1fr;
+	margin-top: 0;
+}
+
+.apeiron-detail-acara__map-inner {
+	min-height: 0;
+	overflow: hidden;
+	border-radius: var(--da-radius);
+}
+
+.apeiron-detail-acara__map iframe {
+	display: block;
+	width: 100%;
+	height: 220px;
+	border: 1px solid var(--da-card-border);
+	border-radius: var(--da-radius);
+	background: var(--apeiron-surface-soft, #f9fafb);
+}
+
+/* ---------- Toast ---------- */
+
+.apeiron-detail-acara__toast {
+	position: fixed;
+	z-index: 99999;
+	left: 50%;
+	bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+	padding: 10px 16px;
+	border-radius: var(--apeiron-radius, 8px);
+	background: var(--da-toast-bg, var(--apeiron-text, #1d2939));
+	color: var(--da-toast-text, #ffffff);
+	font-family: var(--apeiron-dashboard-font-family, "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	font-size: var(--apeiron-font-size-body, 13px);
+	font-weight: 500;
+	opacity: 0;
+	transform: translate(-50%, 10px);
+	transition: opacity 0.25s ease, transform 0.25s ease;
+	pointer-events: none;
+}
+
+.apeiron-detail-acara__toast:empty { display: none; }
+.apeiron-detail-acara__toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- HP (< 520px) ---------- */
+
+/* Phones read at arm's length: larger text and 44px+ touch targets than tablet/desktop. */
+@container (max-width: 519px) {
+	.apeiron-detail-acara__tab { min-height: 42px; padding-inline: 10px; font-size: 14px; }
+
+	.apeiron-detail-acara__stub { gap: 12px; padding: 16px; }
+	.apeiron-detail-acara__weekday,
+	.apeiron-detail-acara__month,
+	.apeiron-detail-acara__year { font-size: 13px; }
+	.apeiron-detail-acara__day { font-size: 36px; }
+
+	.apeiron-detail-acara__events { --da-pad: 18px; --da-space: 18px; }
+	.apeiron-detail-acara__name { font-size: 19px; }
+
+	.apeiron-detail-acara__meta { gap: 14px; font-size: 15px; }
+	.apeiron-detail-acara__meta li { grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+	.apeiron-detail-acara__meta-icon { width: 34px; height: 34px; }
+	.apeiron-detail-acara__meta-icon svg { width: 18px; height: 18px; }
+	.apeiron-detail-acara__meta li > span:last-child { padding-top: 6px; }
+
+	.apeiron-detail-acara__btn { min-height: 46px; font-size: 14px; }
+	.apeiron-detail-acara__btn svg { width: 18px; height: 18px; }
+	.apeiron-detail-acara__btn--primary { font-size: 15px; }
+	.apeiron-detail-acara__calendar > .apeiron-detail-acara__btn { flex: 1 0 100%; }
+	/* Grow to share the row, but never shrink below the label: on very narrow cards they wrap instead. */
+	.apeiron-detail-acara__actions > .apeiron-detail-acara__btn { flex: 1 1 auto; min-width: auto; gap: 6px; padding-inline: 8px; }
+	.apeiron-detail-acara__actions > .apeiron-detail-acara__btn--icon { flex: 0 0 46px; width: 46px; }
+	.apeiron-detail-acara__menu-item { min-height: 46px; font-size: 14px; }
+	.apeiron-detail-acara__map iframe { height: 260px; }
+}
+
+/*
+ * Very narrow phones (about 320px screens): row 1 = calendar + copy, row 2 = directions | map,
+ * so the larger phone text still fits without cutting labels.
+ */
+@container (max-width: 359px) {
+	.apeiron-detail-acara__name { font-size: 18px; }
+	.apeiron-detail-acara__tab { padding-inline: 8px; font-size: 13px; }
+	.apeiron-detail-acara__events { --da-pad: 14px; }
+	.apeiron-detail-acara__calendar > .apeiron-detail-acara__btn { order: -2; flex: 1 0 calc(100% - 54px); }
+	.apeiron-detail-acara__actions > .apeiron-detail-acara__btn--icon { order: -1; }
+	.apeiron-detail-acara__actions > .apeiron-detail-acara__btn:not(.apeiron-detail-acara__btn--icon) { flex: 1 1 40%; }
+}
+
+/* ---------- Tablet (520-767px) ---------- */
+
+@container (min-width: 520px) {
+	.apeiron-detail-acara__dots { display: none; }
+
+	.apeiron-detail-acara__tabs {
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+
+	.apeiron-detail-acara__tab { flex: 0 0 auto; padding-inline: 18px; }
+
+	.apeiron-detail-acara__ticket { grid-template-columns: 128px auto minmax(0, 1fr); }
+
+	.apeiron-detail-acara__stub {
+		border-radius: var(--da-radius) 0 0 var(--da-radius);
+		-webkit-mask:
+			radial-gradient(circle at 100% 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) top / 100% 51% no-repeat,
+			radial-gradient(circle at 100% 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) bottom / 100% 51% no-repeat;
+		mask:
+			radial-gradient(circle at 100% 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) top / 100% 51% no-repeat,
+			radial-gradient(circle at 100% 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) bottom / 100% 51% no-repeat;
+	}
+
+	.apeiron-detail-acara__body {
+		border-top: 1px solid var(--da-card-border);
+		border-left: 0;
+		border-radius: 0 var(--da-radius) var(--da-radius) 0;
+		-webkit-mask:
+			radial-gradient(circle at 0 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) top / 100% 51% no-repeat,
+			radial-gradient(circle at 0 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) bottom / 100% 51% no-repeat;
+		mask:
+			radial-gradient(circle at 0 0, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) top / 100% 51% no-repeat,
+			radial-gradient(circle at 0 100%, transparent var(--da-notch), #000 calc(var(--da-notch) + 0.5px)) bottom / 100% 51% no-repeat;
+	}
+
+	.apeiron-detail-acara__body::after {
+		top: auto;
+		right: auto;
+		bottom: calc(-1 * var(--da-notch) - 1px);
+		left: calc(-1 * var(--da-notch) - 1px);
+	}
+
+	.apeiron-detail-acara__stub {
+		flex-direction: column;
+		gap: 6px;
+		padding: 20px 12px;
+	}
+
+	.apeiron-detail-acara__day { font-size: 36px; }
+
+	.apeiron-detail-acara__perf {
+		width: 0;
+		height: auto;
+		margin: 16px 0;
+		border-top: 0;
+		border-left: 1px dashed var(--da-card-border);
+	}
+
+	.apeiron-detail-acara__map iframe { height: 240px; }
+}
+
+/* ---------- Desktop (>= 768px) ---------- */
+
+@container (min-width: 768px) {
+	.apeiron-detail-acara__ticket { grid-template-columns: 160px auto minmax(0, 1fr); }
+	.apeiron-detail-acara__stub { padding: 24px 16px; }
+	.apeiron-detail-acara__day { font-size: 44px; }
+	.apeiron-detail-acara__events { --da-pad: 24px; --da-space: 18px; }
+	.apeiron-detail-acara__name { font-size: 20px; }
+	.apeiron-detail-acara__map iframe { height: 280px; }
+}
+
+/* ---------- Kartu Kalender (layout key "banner") ----------
+ * Each event is a tear-off desk-calendar page:
+ *   two binding rings (.__binding, one <i> per ring: ::before = wire arch, ::after = punched hole)
+ *   navy month strip (month + year), huge centred day, weekday, event name + status,
+ *   a dashed tear line, then the details and buttons.
+ * The stub and body use display: contents so the date parts, name row, details and buttons all
+ * sit in one ticket grid; ticket::before paints the month strip, ticket::after the next sheet
+ * peeking out underneath. One column on phones, two from 640px of width.
+ * detail-acara.js adds .is-live and .is-done to the card.
+ */
+
+.apeiron-detail-acara--banner {
+	--da-banner-bg: var(--apeiron-primary, #083c57);
+	--da-banner-text: #ffffff;
+	--da-ring: var(--apeiron-text-muted, #475467);
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__events {
+	gap: 34px;
+	padding-top: 14px;
+	padding-bottom: 6px;
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket,
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket:nth-child(n) {
+	position: relative;
+	/* Month + year sit in the two middle columns, so the pair is centred whatever the month. */
+	grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+	column-gap: 6px;
+	align-content: start;
+	border: 1px solid var(--da-card-border);
+	border-radius: var(--da-radius);
+	background: var(--da-card-bg);
+	overflow: visible;
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__stub,
+.apeiron-detail-acara--banner .apeiron-detail-acara__body { display: contents; }
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__perf,
+.apeiron-detail-acara--banner .apeiron-detail-acara__body::before,
+.apeiron-detail-acara--banner .apeiron-detail-acara__body::after { display: none; }
+
+/* Month strip. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket::before {
+	content: "";
+	grid-column: 1 / -1;
+	grid-row: 1;
+	border-radius: calc(var(--da-radius) - 1px) calc(var(--da-radius) - 1px) 0 0;
+	background: var(--da-banner-bg);
+	transition: background-color 0.3s ease;
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__month,
+.apeiron-detail-acara--banner .apeiron-detail-acara__year {
+	z-index: 1;
+	grid-row: 1;
+	padding: 22px 0 12px;
+	color: var(--da-banner-text);
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__month { grid-column: 2; }
+.apeiron-detail-acara--banner .apeiron-detail-acara__year { grid-column: 3; opacity: 0.7; }
+
+/* The page: big day and weekday, centred. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__day {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	justify-self: center;
+	margin-top: 16px;
+	color: var(--da-banner-day, var(--da-banner-bg));
+	font-size: 64px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__weekday {
+	grid-column: 1 / -1;
+	grid-row: 3;
+	justify-self: center;
+	margin-top: 6px;
+	color: var(--da-muted);
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__top {
+	grid-column: 1 / -1;
+	grid-row: 4;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin: var(--da-space) var(--da-pad) 0;
+	text-align: center;
+}
+
+/* Tear line, then details and buttons. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__meta {
+	grid-column: 1 / -1;
+	grid-row: 5;
+	margin: var(--da-space) var(--da-pad) 0;
+	padding-top: var(--da-space);
+	border-top: 1px dashed var(--da-card-border);
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__actions {
+	grid-column: 1 / -1;
+	grid-row: 6;
+	margin: var(--da-space) var(--da-pad) var(--da-pad);
+	padding-top: var(--da-space);
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__map { grid-column: 1 / -1; grid-row: 7; margin: -16px var(--da-pad) 0; }
+/* Open: same --da-space above the map as the other layouts (the buttons keep their --da-pad bottom margin). */
+.apeiron-detail-acara--banner .apeiron-detail-acara__map.is-open { margin: calc(var(--da-space) - var(--da-pad)) var(--da-pad) var(--da-pad); }
+
+/* Two binding rings over the top edge. */
+.apeiron-detail-acara__binding { display: none; }
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__binding {
+	position: absolute;
+	z-index: 3;
+	top: -12px;
+	right: 20%;
+	left: 20%;
+	display: flex;
+	justify-content: space-between;
+	pointer-events: none;
+}
+
+.apeiron-detail-acara--banner .apeiron-detail-acara__binding i {
+	position: relative;
+	display: block;
+	width: 12px;
+	height: 28px;
+}
+
+/* Punched hole. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__binding i::after {
+	content: "";
+	position: absolute;
+	top: 14px;
+	left: -1px;
+	width: 14px;
+	height: 14px;
+	border: 2px solid rgba(0, 0, 0, 0.25);
+	border-radius: 50%;
+	background: var(--apeiron-surface-soft, #f9fafb);
+	box-sizing: border-box;
+}
+
+/* Wire arch over the edge, legs ending in the hole. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__binding i::before {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	top: 0;
+	left: 1px;
+	width: 10px;
+	height: 21px;
+	border: 2.5px solid var(--da-ring);
+	border-bottom: 0;
+	border-radius: 5px 5px 0 0;
+	box-sizing: border-box;
+}
+
+/* Next sheet peeking out underneath. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket::after {
+	content: "";
+	position: absolute;
+	right: 8px;
+	bottom: -6px;
+	left: 8px;
+	height: 6px;
+	border: 1px solid var(--da-card-border);
+	border-top: 0;
+	border-radius: 0 0 var(--da-radius) var(--da-radius);
+	background: var(--da-card-bg);
+	box-sizing: border-box;
+}
+
+/* Over: grey strip and quiet date. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done::before { background: var(--da-done, var(--apeiron-text-faint, #98a2b3)); }
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__day,
+.apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__name { color: var(--da-muted); }
+
+/* Day count-up (detail-acara.js): each new number drops in from above. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__day.is-flip { animation: apeiron-da-day-drop 0.35s ease-out; }
+
+@keyframes apeiron-da-day-drop {
+	from { opacity: 0; transform: translateY(-45%); }
+	to { opacity: 1; transform: none; }
+}
+
+@container (max-width: 359px) {
+	.apeiron-detail-acara--banner .apeiron-detail-acara__day { font-size: 56px; }
+}
+
+@container (min-width: 520px) {
+	.apeiron-detail-acara--banner .apeiron-detail-acara__day { font-size: 72px; }
+}
+
+/* Two pages per row with one height; the spare space goes under the details so buttons line up. */
+@container (min-width: 640px) {
+	.apeiron-detail-acara--banner .apeiron-detail-acara__events {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: stretch;
+		gap: 38px 20px;
+	}
+
+	.apeiron-detail-acara--banner .apeiron-detail-acara__ticket,
+	.apeiron-detail-acara--banner .apeiron-detail-acara__ticket:nth-child(n) { grid-template-rows: auto auto auto auto 1fr auto auto; }
+	.apeiron-detail-acara--banner .apeiron-detail-acara__meta { align-self: start; }
+
+	.apeiron-detail-acara--banner .apeiron-detail-acara__calendar > .apeiron-detail-acara__btn { order: -2; flex: 1 0 calc(100% - 46px); }
+	.apeiron-detail-acara--banner .apeiron-detail-acara__actions > .apeiron-detail-acara__btn--icon { order: -1; }
+	.apeiron-detail-acara--banner .apeiron-detail-acara__actions > .apeiron-detail-acara__btn:not(.apeiron-detail-acara__btn--icon) { flex: 1 1 0; }
+}
+
+@container (min-width: 768px) {
+	.apeiron-detail-acara--banner .apeiron-detail-acara__events { gap: 40px 24px; }
+	.apeiron-detail-acara--banner .apeiron-detail-acara__day { font-size: 80px; }
+}
+
+/* ---------- Animasi ---------- */
+
+.apeiron-detail-acara__ticket.is-entering { animation: apeiron-da-enter-next 0.35s var(--da-ease) both; }
+.apeiron-detail-acara__ticket.is-entering.from-prev { animation-name: apeiron-da-enter-prev; }
+
+.apeiron-detail-acara[data-reveal="yes"].is-ready .apeiron-detail-acara__ticket:not(.is-revealed) {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+.apeiron-detail-acara[data-reveal="yes"] .apeiron-detail-acara__ticket.is-revealed {
+	transition: opacity 0.5s ease, transform 0.5s var(--da-ease);
+	transition-delay: calc(var(--da-index, 0) * 80ms);
+}
+
+.apeiron-detail-acara--tabs[data-reveal="yes"] .apeiron-detail-acara__ticket.is-revealed { transition-delay: 0ms; }
+
+@keyframes apeiron-da-enter-next {
+	from { opacity: 0; transform: translateX(16px); }
+	to { opacity: 1; transform: none; }
+}
+
+@keyframes apeiron-da-enter-prev {
+	from { opacity: 0; transform: translateX(-16px); }
+	to { opacity: 1; transform: none; }
+}
+
+@keyframes apeiron-da-drop {
+	from { opacity: 0; transform: translateY(-4px); }
+	to { opacity: 1; transform: none; }
+}
+
+@keyframes apeiron-da-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.apeiron-detail-acara *,
+	.apeiron-detail-acara *::before,
+	.apeiron-detail-acara *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0ms !important;
+	}
+}

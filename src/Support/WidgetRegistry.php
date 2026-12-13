@@ -13,6 +13,7 @@ use ApeironKit\Elementor\Widgets\Countdown\LegacyPulseCountdown;
 use ApeironKit\Elementor\Widgets\Cover\Cover;
 use ApeironKit\Elementor\Widgets\DaftarHadiah\DaftarHadiah;
 use ApeironKit\Elementor\Widgets\Depthscape\Depthscape;
+use ApeironKit\Elementor\Widgets\DetailAcara\DetailAcara;
 use ApeironKit\Elementor\Widgets\FormOrder\FormOrder;
 use ApeironKit\Elementor\Widgets\GuestInvitationManager\GuestInvitationManager;
 use ApeironKit\Elementor\Widgets\PageLoader\PageLoader;
@@ -178,6 +179,15 @@ final class WidgetRegistry {
 			'js_file'  => 'widgets/photo-album',
 			'js_deps'  => [],
 		],
+		'detail_acara'  => [
+			'class' => DetailAcara::class,
+			'type'  => 'apeiron-detail-acara',
+			'css'   => 'apeiron-kit-detail-acara',
+			'js'    => 'apeiron-kit-detail-acara-js',
+			'css_file' => 'apeiron-detail-acara',
+			'js_file'  => 'widgets/detail-acara',
+			'js_deps'  => [],
+		],
 	];
 
 	/**
@@ -219,6 +229,7 @@ final class WidgetRegistry {
 		'daftar_hadiah',
 		'depthscape',
 		'photo_album',
+		'detail_acara',
 	];
 
 	/**
@@ -242,6 +253,7 @@ final class WidgetRegistry {
 		'daftar_hadiah',
 		'depthscape',
 		'photo_album',
+		'detail_acara',
 	];
 
 	/**
@@ -265,6 +277,7 @@ final class WidgetRegistry {
 		'daftar_hadiah',
 		'depthscape',
 		'photo_album',
+		'detail_acara',
 	];
 
 	/**
@@ -606,6 +619,14 @@ final class WidgetRegistry {
 				'description' => __( 'Galeri foto bergaya film strip dengan slideshow, thumbnail, dan keterangan per foto.', 'apeiron-kit' ),
 				'group'       => __( 'Media', 'apeiron-kit' ),
 				'group_key'   => 'media',
+			],
+			'detail_acara'  => [
+				'icon'        => 'calendar-alt',
+				'color'       => 'blue',
+				'label'       => __( 'Detail Acara', 'apeiron-kit' ),
+				'description' => __( 'Kartu tiket jadwal acara dengan status otomatis, simpan ke kalender, petunjuk arah, dan peta.', 'apeiron-kit' ),
+				'group'       => __( 'Event', 'apeiron-kit' ),
+				'group_key'   => 'event',
 			],
 		];
 	}

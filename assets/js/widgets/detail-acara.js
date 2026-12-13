@@ -29,30 +29,42 @@
     var COUNT_DURATION = 2400;
     var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    function countDay(ticket) {
+    function countDay(ticket, wait) {
         var el = q(ticket, '.apeiron-detail-acara__day');
-        var target = el ? parseInt(el.textContent, 10) : NaN;
+        var target = el ? parseInt(el.getAttribute('data-target') || el.textContent, 10) : NaN;
         if (!el || !(target > 0)) return;
-        var start = (parseInt(ticket.style.getPropertyValue('--da-index'), 10) || 0) * 80;
-        var show = function (n) {
-            el.textContent = String(n);
-            el.classList.remove('is-flip');
-            void el.offsetWidth; // restart the drop-in animation for every number
-            el.classList.add('is-flip');
-        };
+        var delay = (parseInt(ticket.style.getPropertyValue('--da-index'), 10) || 0) * 80 + (wait || 0);
+        var shown = 0;
+        var begin = null;
         el.setAttribute('aria-label', String(target));
-        show(0);
-        // Steps spread as (i / target)^1.6: a little quicker at first, slowing down near the real day.
-        for (var i = 1; i <= target; i++) {
-            window.setTimeout(show.bind(null, i), start + COUNT_DURATION * Math.pow(i / target, 1.6));
-        }
+        el.textContent = '0';
+        // One update per frame on an ease-out curve, so the count is smooth and slows down near the real day.
+        // Two alternating classes restart the small drop without forcing a layout for every number.
+        var step = function (now) {
+            if (!el.isConnected) return;
+            if (begin === null) begin = now + delay;
+            var t = (now - begin) / COUNT_DURATION;
+            if (t >= 0) {
+                var n = t >= 1 ? target : Math.round((1 - Math.pow(1 - t, 3)) * target);
+                if (n !== shown) {
+                    var odd = n % 2 === 1;
+                    shown = n;
+                    el.textContent = String(n);
+                    el.classList.remove(odd ? 'is-flip-b' : 'is-flip');
+                    el.classList.add(odd ? 'is-flip' : 'is-flip-b');
+                }
+            }
+            if (t < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
     }
 
     var countObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
             if (!entry.isIntersecting) return;
             countObserver.unobserve(entry.target);
-            countDay(entry.target);
+            // Let the card finish fading in before the number starts to move.
+            countDay(entry.target, entry.target.closest('[data-reveal="yes"]') ? 450 : 0);
         });
     }, { threshold: 0.3 }) : null;
 
@@ -426,8 +438,17 @@
         } else {
             state.tickets.forEach(function (ticket) { ticket.classList.add('is-revealed'); });
         }
-        if (root.getAttribute('data-layout') === 'banner' && countObserver && !reduceMotion) {
-            state.tickets.forEach(function (ticket) { countObserver.observe(ticket); });
+        if (root.getAttribute('data-layout') === 'banner' && root.getAttribute('data-count') !== 'no' && countObserver && !reduceMotion) {
+            state.tickets.forEach(function (ticket) {
+                // Start from 0 right away, so the real day never flashes before the count begins.
+                var day = q(ticket, '.apeiron-detail-acara__day');
+                var target = day ? parseInt(day.textContent, 10) : NaN;
+                if (!(target > 0)) return;
+                day.setAttribute('data-target', String(target));
+                day.setAttribute('aria-label', String(target));
+                day.textContent = '0';
+                countObserver.observe(ticket);
+            });
         }
         root.classList.add('is-ready');
     }

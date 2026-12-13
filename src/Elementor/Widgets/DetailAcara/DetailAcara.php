@@ -106,6 +106,7 @@ class DetailAcara extends BaseWidget {
 				'data-layout'               => $use_tabs ? 'tabs' : ( 'banner' === $layout ? 'banner' : 'stack' ),
 				'data-tz-offset'            => (string) $this->offset_minutes( $tz_label ),
 				'data-reveal'               => 'yes' === ( $settings['reveal_animation'] ?? 'yes' ) && ! $is_editor ? 'yes' : 'no',
+				'data-count'                => 'yes' === ( $settings['count_animation'] ?? 'yes' ) ? 'yes' : 'no',
 				'data-label-today'          => $this->text( $settings, 'status_today', __( 'Hari Ini', 'apeiron-kit' ) ),
 				'data-label-tomorrow'       => $this->text( $settings, 'status_tomorrow', __( 'Besok', 'apeiron-kit' ) ),
 				'data-label-days'           => $this->text( $settings, 'status_days', __( 'H-%d', 'apeiron-kit' ) ),

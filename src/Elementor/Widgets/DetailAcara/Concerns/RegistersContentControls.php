@@ -248,6 +248,7 @@ trait RegistersContentControls {
 			'show_map'         => [ __( 'Tombol Lihat Peta', 'apeiron-kit' ), '' ],
 			'show_copy'        => [ __( 'Tombol Salin Alamat', 'apeiron-kit' ), '' ],
 			'reveal_animation' => [ __( 'Animasi Muncul saat Digulir', 'apeiron-kit' ), '' ],
+			'count_animation'  => [ __( 'Animasi Hitung Tanggal', 'apeiron-kit' ), '' ],
 		];
 		foreach ( $switches as $name => [ $label, $separator ] ) {
 			$args = [
@@ -260,6 +261,9 @@ trait RegistersContentControls {
 			];
 			if ( '' !== $separator ) {
 				$args['separator'] = $separator;
+			}
+			if ( 'count_animation' === $name ) {
+				$args['condition'] = [ 'layout' => 'banner' ];
 			}
 			$this->add_control( $name, $args );
 		}

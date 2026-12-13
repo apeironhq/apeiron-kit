@@ -885,12 +885,18 @@
 .apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__day,
 .apeiron-detail-acara--banner .apeiron-detail-acara__ticket.is-done .apeiron-detail-acara__name { color: var(--da-muted); }
 
-/* Day count-up (detail-acara.js): each new number drops in from above. */
-.apeiron-detail-acara--banner .apeiron-detail-acara__day.is-flip { animation: apeiron-da-day-drop 0.35s ease-out; }
+/* Day count-up (detail-acara.js): each new number settles in with a small drop. No fade, so it never blinks. */
+.apeiron-detail-acara--banner .apeiron-detail-acara__day.is-flip { animation: apeiron-da-day-drop 0.22s ease-out; }
+.apeiron-detail-acara--banner .apeiron-detail-acara__day.is-flip-b { animation: apeiron-da-day-drop-b 0.22s ease-out; }
 
 @keyframes apeiron-da-day-drop {
-	from { opacity: 0; transform: translateY(-45%); }
-	to { opacity: 1; transform: none; }
+	from { transform: translateY(-14%); }
+	to { transform: none; }
+}
+
+@keyframes apeiron-da-day-drop-b {
+	from { transform: translateY(-14%); }
+	to { transform: none; }
 }
 
 @container (max-width: 359px) {

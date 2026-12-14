@@ -366,7 +366,7 @@ class CommentRenderer {
 	}
 
 	private function format_comment_date( $comment, string $format_type = 'relative' ): string {
-		$comment_date = get_comment_date( 'U', $comment );
+		$comment_date = get_comment_time( 'U', true, false, $comment );
 		$current_time = time();
 		$diff         = $current_time - (int) $comment_date;
 

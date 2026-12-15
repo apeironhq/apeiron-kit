@@ -677,8 +677,13 @@ class CommentsController {
 			return new WP_Error( 'apeiron_kit_forbidden', __( 'Anda hanya dapat menghapus komentar milik sendiri.', 'apeiron-kit' ), [ 'status' => 403 ] );
 		}
 
+		$reply_ids = $this->get_descendant_ids( $comment_id );
 		if ( ! wp_delete_comment( $comment_id, true ) ) {
 			return new WP_Error( 'apeiron_kit_failed', __( 'Gagal menghapus komentar.', 'apeiron-kit' ), [ 'status' => 500 ] );
+		}
+		// WordPress moves replies up a level when their parent is deleted, so remove them as well.
+		foreach ( $reply_ids as $reply_id ) {
+			wp_delete_comment( $reply_id, true );
 		}
 		$post_id    = (int) $comment->comment_post_ID;
 		$element_id = (string) $target['element_id'];
@@ -913,6 +918,29 @@ class CommentsController {
 		}
 
 		return $depths;
+	}
+
+	/**
+	 * @return int[]
+	 */
+	private function get_descendant_ids( int $comment_id ): array {
+		$found   = [];
+		$pending = [ $comment_id ];
+		while ( ! empty( $pending ) ) {
+			$children = array_map(
+				'intval',
+				get_comments(
+					[
+						'parent__in' => $pending,
+						'status'     => 'any',
+						'fields'     => 'ids',
+					]
+				)
+			);
+			$pending  = array_values( array_diff( $children, $found, [ $comment_id ] ) );
+			$found    = array_merge( $found, $pending );
+		}
+		return $found;
 	}
 
 	private function get_comment_depth( int $comment_id ): int {

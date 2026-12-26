@@ -5,6 +5,7 @@ https://creativecommons.org/licenses/by-nc/4.0/
 
 Changes: cropped to the visible artwork and renamed. The files in dark/ have
 their dark colours lightened, and those in white/ are single-colour versions.
+The largest files have their path coordinates rounded to two decimals.
 
 All names and logos are trademarks of their respective owners and are used
 only to identify the account. No endorsement or affiliation is implied.

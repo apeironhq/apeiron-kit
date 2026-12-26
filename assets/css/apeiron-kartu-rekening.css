@@ -1323,6 +1323,12 @@
 	}
 }
 
+/* Editor only: a style setting shows at once. Many themes ease every field and button, which makes the sliders trail. */
+.elementor-editor-active .apeiron-kartu-rekening :is(button, input, textarea):not(#_),
+.elementor-editor-active .apeiron-kartu-rekening.is-expanded :is(.apeiron-kartu-rekening__cards, .apeiron-kartu-rekening__card) {
+	transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.apeiron-kartu-rekening *,
 	.apeiron-kartu-rekening *::before,

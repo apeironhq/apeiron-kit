@@ -119,6 +119,39 @@ class KartuRekening extends BaseWidget {
 	}
 
 	/**
+	 * Draw the cards in the browser while editing, so every control shows at once instead of after a server round trip.
+	 * Without a license or while disabled nothing is printed, and Elementor falls back to render() with its gates.
+	 */
+	protected function content_template() {
+		if ( $this->is_widget_disabled() || ! $this->is_license_valid() ) {
+			return;
+		}
+
+		$data = BankCatalog::editor_data() + [
+			'themeLogos' => [ 'dark' => 'dark/', 'light' => '', 'brand' => 'white/', 'custom' => 'white/' ],
+			'layouts'    => self::LAYOUTS,
+			'logoStyles' => self::LOGO_STYLES,
+			'titleTags'  => self::TITLE_TAGS,
+			'text'       => [
+				'label_copy'     => __( 'Salin', 'apeiron-kit' ),
+				'label_copied'   => __( 'Tersalin', 'apeiron-kit' ),
+				'label_owner'    => __( 'Atas Nama', 'apeiron-kit' ),
+				'label_expand'   => __( 'Lihat semua rekening', 'apeiron-kit' ),
+				'label_collapse' => __( 'Tutup', 'apeiron-kit' ),
+				'label_view'     => __( 'Lihat QR', 'apeiron-kit' ),
+				'label_save'     => __( 'Simpan QR', 'apeiron-kit' ),
+				'label_account'  => __( 'Nomor Rekening', 'apeiron-kit' ),
+				'label_wallet'   => __( 'Nomor HP', 'apeiron-kit' ),
+				/* translators: %d: card number */
+				'card'           => __( 'Kartu %d', 'apeiron-kit' ),
+				'qris'           => __( 'Kode QRIS', 'apeiron-kit' ),
+			],
+		];
+
+		require __DIR__ . '/Partials/kartu-rekening-editor.php';
+	}
+
+	/**
 	 * Rows without a number (or a QR image, for QRIS) are skipped, so a template can hold spare rows filled by Dynamic Tags.
 	 *
 	 * @param string $logo_file BankCatalog key of the logo version to use.
@@ -168,7 +201,7 @@ class KartuRekening extends BaseWidget {
 				'title'  => $this->plain( $row['card_title'] ?? '' ),
 				'bank'   => $name,
 				'logo'   => '' !== $upload ? $upload : ( $bank ? $bank[ $logo_file ] : '' ),
-				'size'   => '' === $upload && $bank ? $this->logo_size( $bank['ratio'] ) : null,
+				'size'   => '' === $upload && $bank ? BankCatalog::logo_size( $bank['ratio'] ) : null,
 				'color'  => $bank ? $bank['color'] : '',
 				'label'  => $bank && $bank['wallet'] ? $label_wallet : $label_account,
 				'number' => $number,
@@ -196,17 +229,6 @@ class KartuRekening extends BaseWidget {
 		$thumb = $id ? wp_get_attachment_image_url( $id, 'medium_large' ) : '';
 
 		return [ 'url' => $url, 'thumb' => $thumb ? $thumb : $url ];
-	}
-
-	/**
-	 * Give square and wide logos the same visual weight inside a 92 x 28 box.
-	 *
-	 * @return array{0:int,1:int} Width and height in px.
-	 */
-	private function logo_size( float $ratio ): array {
-		$height = min( 28.0, sqrt( 1500 / $ratio ), 92 / $ratio );
-
-		return [ (int) round( $height * $ratio ), (int) round( $height ) ];
 	}
 
 	/** @param mixed $value */

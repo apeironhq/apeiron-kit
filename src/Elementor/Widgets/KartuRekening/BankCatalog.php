@@ -170,18 +170,7 @@ final class BankCatalog {
 			return '';
 		}
 
-		if ( null === self::$index ) {
-			self::$index = [];
-			// Names first, so another bank's alias can never take them.
-			foreach ( self::BANKS as $slug => $bank ) {
-				self::$index += [ self::normalise( $slug ) => $slug, self::normalise( $bank[0] ) => $slug ];
-			}
-			foreach ( self::BANKS as $slug => $bank ) {
-				foreach ( array_filter( explode( ' ', $bank[4] ) ) as $alias ) {
-					self::$index += [ self::normalise( $alias ) => $slug ];
-				}
-			}
-		}
+		self::build_index();
 
 		return self::$index[ $key ] ?? '';
 	}
@@ -198,6 +187,47 @@ final class BankCatalog {
 		$name = (string) preg_replace( '/^(logo|icon|ikon)[-_ ]+|[-_ ]+(logo|icon|ikon)$/i', '', $name );
 
 		return trim( str_replace( [ '-', '_' ], ' ', $name ) );
+	}
+
+	/**
+	 * Everything the editor needs to draw a card without asking the server.
+	 *
+	 * @return array{base:string,banks:array<string,array{0:string,1:string,2:string,3:int,4:int}>,index:array<string,string>} Banks as name, kind, colour, logo width and height.
+	 */
+	public static function editor_data(): array {
+		self::build_index();
+		$banks = [];
+		foreach ( self::BANKS as $slug => $bank ) {
+			$banks[ $slug ] = array_merge( [ $bank[0], $bank[1], $bank[2] ], self::logo_size( (float) $bank[3] ) );
+		}
+
+		return [ 'base' => APEIRON_KIT_URL . 'assets/img/bank/', 'banks' => $banks, 'index' => self::$index ];
+	}
+
+	/**
+	 * Give square and wide logos the same visual weight inside a 92 x 28 box.
+	 *
+	 * @return array{0:int,1:int} Width and height in px.
+	 */
+	public static function logo_size( float $ratio ): array {
+		$height = min( 28.0, sqrt( 1500 / $ratio ), 92 / $ratio );
+
+		return [ (int) round( $height * $ratio ), (int) round( $height ) ];
+	}
+
+	private static function build_index(): void {
+		if ( null === self::$index ) {
+			self::$index = [];
+			// Names first, so another bank's alias can never take them.
+			foreach ( self::BANKS as $slug => $bank ) {
+				self::$index += [ self::normalise( $slug ) => $slug, self::normalise( $bank[0] ) => $slug ];
+			}
+			foreach ( self::BANKS as $slug => $bank ) {
+				foreach ( array_filter( explode( ' ', $bank[4] ) ) as $alias ) {
+					self::$index += [ self::normalise( $alias ) => $slug ];
+				}
+			}
+		}
 	}
 
 	private static function normalise( string $text ): string {

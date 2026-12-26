@@ -787,8 +787,57 @@
 
 .apeiron-kartu-rekening--slide .apeiron-kartu-rekening__card {
 	flex: none;
-	width: 84%;
+	width: 88%;
 	scroll-snap-align: center;
+}
+
+/* On phones these cards are narrower than in the other layouts, so what is inside shrinks along instead of wrapping. */
+@container (max-width: 300px) {
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__head {
+		padding: calc(var(--kr-pad) * 0.8) calc(var(--kr-pad) * 0.8) 12px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__body {
+		padding: 0 calc(var(--kr-pad) * 0.8) calc(var(--kr-pad) * 0.8);
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__card-title {
+		font-size: 14.5px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__logo {
+		height: 34px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__logo--text {
+		line-height: 34px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__logo img {
+		max-width: 78px;
+		max-height: 26px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__label {
+		font-size: 12px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__number {
+		font-size: clamp(14px, 5.8cqi, 17px);
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__name {
+		font-size: 14px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__chip {
+		width: 36px;
+		height: 27px;
+	}
+
+	.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__foot {
+		padding-top: 16px;
+	}
 }
 
 /* Auto margins center the row only when it fits, so the first card stays reachable when it does not. */

@@ -79,6 +79,19 @@ class Plugin {
 
 		add_action( 'init', [ $this, 'init' ] );
 		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
+		add_action( 'pre_get_posts', [ $this, 'skip_unset_wds_bank' ] );
+	}
+
+	/**
+	 * WeddingSaas mencari nama bank dari tautan logonya. Tanpa tautan, WordPress mengabaikan syarat itu dan
+	 * memberi bank pertama (BCA), sehingga tamu melihat bank yang tidak pernah dipilih.
+	 *
+	 * @param \WP_Query $query
+	 */
+	public function skip_unset_wds_bank( $query ): void {
+		if ( 'wds-bank' === $query->get( 'post_type' ) && '_link' === $query->get( 'meta_key' ) && empty( $query->get( 'meta_value' ) ) ) {
+			$query->set( 'post__in', [ 0 ] );
+		}
 	}
 
 	public function init(): void {

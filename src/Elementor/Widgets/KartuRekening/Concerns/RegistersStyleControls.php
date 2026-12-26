@@ -89,8 +89,6 @@ trait RegistersStyleControls {
 		$this->end_controls_section();
 
 		$this->start_kr_style( 'section_style_button', __( 'Tombol Salin', 'apeiron-kit' ) );
-		$this->add_kr_icon( 'copy_icon', __( 'Ikon Salin', 'apeiron-kit' ) );
-		$this->add_kr_icon( 'copied_icon', __( 'Ikon Tersalin', 'apeiron-kit' ) );
 		$this->add_kr_typography( 'button_typography', __( 'Tipografi', 'apeiron-kit' ), 'copy' );
 		$this->add_kr_color( 'button_bg', __( 'Warna Latar', 'apeiron-kit' ), '--kr-btn-bg' );
 		$this->add_kr_color( 'button_text', __( 'Warna Teks', 'apeiron-kit' ), '--kr-btn-text' );

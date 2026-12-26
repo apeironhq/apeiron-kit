@@ -259,6 +259,8 @@ trait RegistersContentControls {
 		$this->add_kr_switch( 'group_digits', __( 'Pisahkan per 4 Angka', 'apeiron-kit' ), __( 'Hanya tampilan; nomor yang disalin tetap tanpa spasi.', 'apeiron-kit' ) );
 		$this->add_kr_switch( 'show_chip', __( 'Tampilkan Chip', 'apeiron-kit' ) );
 		$this->add_kr_switch( 'show_pattern', __( 'Tampilkan Motif Garis', 'apeiron-kit' ) );
+		$this->add_kr_icon( 'copy_icon', __( 'Ikon Salin', 'apeiron-kit' ) );
+		$this->add_kr_icon( 'copied_icon', __( 'Ikon Tersalin', 'apeiron-kit' ) );
 		$this->add_kr_switch( 'shine_effect', __( 'Efek Kilau', 'apeiron-kit' ), __( 'Kilau halus melintas di kartu setiap 5 detik.', 'apeiron-kit' ) );
 		$this->add_kr_switch( 'reveal_animation', __( 'Animasi Muncul', 'apeiron-kit' ), __( 'Tidak diputar di editor.', 'apeiron-kit' ) );
 

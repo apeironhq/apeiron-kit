@@ -16,6 +16,7 @@ use ApeironKit\Elementor\Widgets\Depthscape\Depthscape;
 use ApeironKit\Elementor\Widgets\DetailAcara\DetailAcara;
 use ApeironKit\Elementor\Widgets\FormOrder\FormOrder;
 use ApeironKit\Elementor\Widgets\GuestInvitationManager\GuestInvitationManager;
+use ApeironKit\Elementor\Widgets\KartuRekening\KartuRekening;
 use ApeironKit\Elementor\Widgets\PageLoader\PageLoader;
 use ApeironKit\Elementor\Widgets\PhotoAlbum\PhotoAlbum;
 use ApeironKit\Elementor\Widgets\SignalForm\SignalForm;
@@ -188,6 +189,15 @@ final class WidgetRegistry {
 			'js_file'  => 'widgets/detail-acara',
 			'js_deps'  => [],
 		],
+		'kartu_rekening' => [
+			'class' => KartuRekening::class,
+			'type'  => 'apeiron-kartu-rekening',
+			'css'   => 'apeiron-kit-kartu-rekening',
+			'js'    => 'apeiron-kit-kartu-rekening-js',
+			'css_file' => 'apeiron-kartu-rekening',
+			'js_file'  => 'widgets/kartu-rekening',
+			'js_deps'  => [],
+		],
 	];
 
 	/**
@@ -230,6 +240,7 @@ final class WidgetRegistry {
 		'depthscape',
 		'photo_album',
 		'detail_acara',
+		'kartu_rekening',
 	];
 
 	/**
@@ -254,6 +265,7 @@ final class WidgetRegistry {
 		'depthscape',
 		'photo_album',
 		'detail_acara',
+		'kartu_rekening',
 	];
 
 	/**
@@ -278,6 +290,7 @@ final class WidgetRegistry {
 		'depthscape',
 		'photo_album',
 		'detail_acara',
+		'kartu_rekening',
 	];
 
 	/**
@@ -625,6 +638,14 @@ final class WidgetRegistry {
 				'color'       => 'blue',
 				'label'       => __( 'Detail Acara', 'apeiron-kit' ),
 				'description' => __( 'Kartu tiket jadwal acara dengan status otomatis, simpan ke kalender, petunjuk arah, dan peta.', 'apeiron-kit' ),
+				'group'       => __( 'Event', 'apeiron-kit' ),
+				'group_key'   => 'event',
+			],
+			'kartu_rekening' => [
+				'icon'        => 'money-alt',
+				'color'       => 'green',
+				'label'       => __( 'Kartu Rekening', 'apeiron-kit' ),
+				'description' => __( 'Kartu rekening bank dan dompet digital dengan logo otomatis dan tombol salin.', 'apeiron-kit' ),
 				'group'       => __( 'Event', 'apeiron-kit' ),
 				'group_key'   => 'event',
 			],

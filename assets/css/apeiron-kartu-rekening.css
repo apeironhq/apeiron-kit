@@ -1,0 +1,1012 @@
+/**
+ * Apeiron Kit - Kartu Rekening
+ * Payment cards in three layouts: stack (needs .is-stacked from JS, a plain list without it), list and slide.
+ * Sizes follow the widget's own width (container queries).
+ */
+
+.elementor-widget-apeiron-kartu-rekening {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.apeiron-kartu-rekening {
+	--kr-title: var(--apeiron-text, #1d2939);
+	--kr-subtitle: var(--apeiron-text-muted, #475467);
+	--kr-hint: var(--apeiron-text-muted, #475467);
+	--kr-header-gap: 24px;
+	--kr-width: 400px;
+	--kr-radius: 16px;
+	--kr-pad: 20px;
+	--kr-gap: 18px;
+	--kr-peek: 15px;
+	--kr-chip: #cdb98a;
+	--kr-logo-bg: #ffffff;
+	--kr-glass: linear-gradient(125deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07) 42%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.16));
+	--kr-glass-shadow: inset 0 14px 14px -12px rgba(255, 255, 255, 0.4), inset 0 -12px 14px -12px rgba(255, 255, 255, 0.2), 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+	--kr-shade: rgba(0, 0, 0, 0.2);
+	--kr-edge: linear-gradient(125deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1) 34%, rgba(255, 255, 255, 0.06) 62%, rgba(255, 255, 255, 0.4));
+	--kr-shine: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+	--kr-logo-radius: 10px;
+	--kr-btn-radius: 10px;
+	--kr-done: var(--apeiron-primary, #083c57);
+	--kr-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+	position: relative;
+	width: 100%;
+	min-width: 0;
+	container: kr-root / inline-size;
+	font-family: var(--apeiron-dashboard-font-family, "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+	font-size: 14px;
+	line-height: 1.5;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.apeiron-kartu-rekening--dark {
+	--kr-bg-start: #434343;
+	--kr-bg-end: #070707;
+	--kr-text: #ffffff;
+	--kr-label: #b5b3ae;
+	--kr-pattern: rgba(255, 255, 255, 0.035);
+	--kr-btn-bg: rgba(255, 255, 255, 0.15);
+	--kr-glass: linear-gradient(125deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.12)), rgba(0, 0, 0, 0.3);
+	--kr-shade: rgba(255, 255, 255, 0.13);
+	--kr-btn-text: #ffffff;
+}
+
+.apeiron-kartu-rekening--light {
+	--kr-text: #1c2430;
+	--kr-label: #4d5766;
+	--kr-chip: #bcc3cd;
+	--kr-btn-text: #ffffff;
+	--kr-glass: rgba(255, 255, 255, 0.65);
+	--kr-glass-shadow: none;
+	--kr-shade: rgba(20, 28, 40, 0.09);
+	--kr-shadow: 0 4px 14px rgba(20, 28, 40, 0.07);
+	--kr-edge: none;
+	--kr-shine: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+}
+
+.apeiron-kartu-rekening--brand {
+	--kr-text: #ffffff;
+	--kr-label: rgba(255, 255, 255, 0.86);
+	--kr-pattern: rgba(255, 255, 255, 0.07);
+	--kr-btn-bg: rgba(255, 255, 255, 0.18);
+	--kr-btn-text: #ffffff;
+}
+
+.apeiron-kartu-rekening,
+.apeiron-kartu-rekening *,
+.apeiron-kartu-rekening *::before,
+.apeiron-kartu-rekening *::after {
+	box-sizing: border-box;
+}
+
+.apeiron-kartu-rekening__header {
+	margin: 0 0 var(--kr-header-gap);
+	text-align: center;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__title {
+	margin: 0;
+	color: var(--kr-title);
+	font-size: 26px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__subtitle {
+	max-width: 44ch;
+	margin: 8px auto 0;
+	color: var(--kr-subtitle);
+	text-wrap: pretty;
+}
+
+/* ---------- Card ---------- */
+
+.apeiron-kartu-rekening__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: var(--kr-width);
+	min-width: 0;
+	container-type: inline-size;
+	overflow: hidden;
+	border-radius: var(--kr-radius);
+	background: #eef0f3;
+	box-shadow: var(--kr-shadow, 0 1px 4px rgba(20, 16, 8, 0.12), 0 8px 22px -2px rgba(20, 16, 8, 0.18));
+	color: var(--kr-text);
+	text-align: left;
+}
+
+/* A flat, pale tint of the bank's own colour; the button carries the colour in full. */
+.apeiron-kartu-rekening--light .apeiron-kartu-rekening__card {
+	--kr-tint: color-mix(in srgb, var(--kr-brand, #64748b) 11%, #ffffff);
+	background: linear-gradient(140deg, var(--kr-bg-start, var(--kr-tint)), var(--kr-bg-end, var(--kr-tint)));
+}
+
+/* A soft glow in the bank's colour, so dark cards do not all look the same. */
+.apeiron-kartu-rekening--dark .apeiron-kartu-rekening__card {
+	background:
+		radial-gradient(circle at 62% -12%, color-mix(in srgb, var(--kr-brand, transparent) 70%, transparent), transparent 56%),
+		linear-gradient(140deg, var(--kr-own, var(--kr-bg-start)), var(--kr-own, var(--kr-bg-end)));
+}
+
+.apeiron-kartu-rekening--brand .apeiron-kartu-rekening__card {
+	background:
+		linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.42)),
+		linear-gradient(140deg, var(--kr-own, var(--kr-bg-start, var(--kr-brand, #3a3a3a))), var(--kr-own, var(--kr-bg-end, var(--kr-brand, #3a3a3a))));
+}
+
+.apeiron-kartu-rekening.has-pattern .apeiron-kartu-rekening__card::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: repeating-radial-gradient(circle at 108% 118%, transparent 0 9px, var(--kr-pattern, color-mix(in srgb, var(--kr-brand, #64748b) 4%, transparent)) 9px 10px);
+	pointer-events: none;
+}
+
+/* A one pixel edge that catches the light: the mask leaves only the padding of this layer visible. */
+.apeiron-kartu-rekening__edge {
+	display: none;
+}
+
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+	.apeiron-kartu-rekening__edge {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		display: block;
+		padding: 1px;
+		border-radius: inherit;
+		background: var(--kr-edge);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+}
+
+.apeiron-kartu-rekening__card::after {
+	content: "";
+	position: absolute;
+	top: -20%;
+	bottom: -20%;
+	left: 0;
+	width: 45%;
+	background: var(--kr-shine);
+	opacity: 0;
+	transform: translateX(-160%) skewX(-18deg);
+	pointer-events: none;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__head {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: var(--kr-pad) var(--kr-pad) 18px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-align: left;
+	text-transform: none;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__card-title {
+	min-width: 0;
+	overflow: hidden;
+	color: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.35;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.apeiron-kartu-rekening__logo {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	max-width: 60%;
+	height: 40px;
+}
+
+.apeiron-kartu-rekening--logo-glass .apeiron-kartu-rekening__logo,
+.apeiron-kartu-rekening--logo-solid .apeiron-kartu-rekening__logo {
+	min-width: 62px;
+	padding: 0 9px;
+	border-radius: var(--kr-logo-radius);
+	background: var(--kr-logo-bg);
+}
+
+.apeiron-kartu-rekening--logo-glass .apeiron-kartu-rekening__logo {
+	background: var(--kr-glass);
+	box-shadow: var(--kr-glass-shadow);
+	-webkit-backdrop-filter: blur(7px) saturate(1.6);
+	backdrop-filter: blur(7px) saturate(1.6);
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__logo img {
+	display: block;
+	width: var(--kr-logo-w, auto);
+	max-width: 92px;
+	height: var(--kr-logo-h, auto);
+	max-height: 30px;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: contain;
+}
+
+.apeiron-kartu-rekening__logo--text {
+	display: inline-block;
+	overflow: hidden;
+	color: inherit;
+	font-weight: 600;
+	line-height: 40px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.apeiron-kartu-rekening--logo-solid .apeiron-kartu-rekening__logo--text {
+	color: #1f2430;
+}
+
+.apeiron-kartu-rekening__body {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	padding: 0 var(--kr-pad) var(--kr-pad);
+}
+
+.apeiron-kartu-rekening__chip {
+	display: block;
+	flex: none;
+	width: 42px;
+	height: 31px;
+}
+
+.apeiron-kartu-rekening__chip rect {
+	fill: var(--kr-chip);
+}
+
+.apeiron-kartu-rekening__chip path {
+	fill: none;
+	stroke: rgba(60, 45, 10, 0.6);
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__label {
+	color: var(--kr-label);
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__number {
+	color: inherit;
+	font-size: 20px;
+	font-size: clamp(17px, 6cqi, 22px);
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+
+.apeiron-kartu-rekening__main {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.apeiron-kartu-rekening__main > div {
+	min-width: 0;
+}
+
+.apeiron-kartu-rekening__foot {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: auto;
+	padding-top: 22px;
+}
+
+.apeiron-kartu-rekening__owner {
+	min-width: 0;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__name {
+	color: inherit;
+	font-size: 16px;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- Copy button ---------- */
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__copy {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 92px;
+	min-height: 36px;
+	margin: 0;
+	padding: 0 10px;
+	border: 0;
+	border-radius: var(--kr-btn-radius);
+	background: var(--kr-btn-bg, var(--kr-brand, #334155));
+	box-shadow: none;
+	color: var(--kr-btn-text);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	letter-spacing: normal;
+	line-height: 1.2;
+	text-transform: none;
+	transition: background-color 0.25s, box-shadow 0.2s, color 0.25s, transform 0.15s;
+}
+
+/* Keeps a comfortable tap area around the slimmer button. */
+.apeiron-kartu-rekening__copy::after {
+	content: "";
+	position: absolute;
+	inset: -8px;
+}
+
+/* Themes and Elementor site settings recolour every hovered or focused button. */
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__copy:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__copy:focus {
+	border: 0;
+	background: var(--kr-btn-bg, var(--kr-brand, #334155));
+	box-shadow: none;
+	color: var(--kr-btn-text);
+}
+
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__dot:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__dot:focus {
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--kr-hint);
+}
+
+@media (hover: hover) {
+	.apeiron-kartu-rekening button.apeiron-kartu-rekening__copy:not(.is-done):hover {
+		box-shadow: inset 0 0 0 60px rgba(255, 255, 255, 0.1);
+	}
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__copy:active {
+	transform: scale(0.95);
+}
+
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__copy.is-done.is-done {
+	background: var(--kr-done);
+	color: #ffffff;
+}
+
+.apeiron-kartu-rekening__icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	font-size: 14px;
+	line-height: 1;
+}
+
+.apeiron-kartu-rekening__icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	fill: currentColor;
+}
+
+.apeiron-kartu-rekening__tick {
+	fill: none;
+	stroke: var(--kr-done);
+	stroke-dasharray: 14;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.4;
+}
+
+.apeiron-kartu-rekening__icon--done,
+.apeiron-kartu-rekening__copy.is-done .apeiron-kartu-rekening__icon--copy {
+	display: none;
+}
+
+.apeiron-kartu-rekening__copy.is-done .apeiron-kartu-rekening__icon--done {
+	display: inline-flex;
+	animation: apeiron-kr-pop 0.4s var(--kr-ease) both;
+}
+
+.apeiron-kartu-rekening__copy.is-done .apeiron-kartu-rekening__tick {
+	animation: apeiron-kr-draw 0.3s ease-out 0.15s both;
+}
+
+/* On the card's own text colour, so the ring shows in every theme. */
+.apeiron-kartu-rekening .apeiron-kartu-rekening__copy:focus-visible {
+	outline: 2px solid var(--kr-text);
+	outline-offset: 2px;
+}
+
+/* ---------- QRIS ---------- */
+
+/* Compact, as large as the other cards: the QR on the right, name and button on the left. */
+.apeiron-kartu-rekening__card--qr {
+	--kr-qr-flow: row-reverse;
+	--kr-qr-size: clamp(84px, 32cqi, 112px);
+	--kr-qr-info: column;
+	--kr-qr-info-align: flex-start;
+	--kr-qr-view: inline-flex;
+	--kr-qr-save: none;
+}
+
+/* The QR at full size, wherever the card does not have to match a neighbour. */
+.apeiron-kartu-rekening__card--qr:only-child {
+	--kr-qr-flow: column;
+	--kr-qr-size: min(72cqi, 260px);
+	--kr-qr-info: row;
+	--kr-qr-info-align: flex-end;
+	--kr-qr-view: none;
+	--kr-qr-save: inline-flex;
+}
+
+@container kr-root (max-width: 639.98px) {
+	.apeiron-kartu-rekening--list .apeiron-kartu-rekening__card--qr {
+		--kr-qr-flow: column;
+		--kr-qr-size: min(72cqi, 260px);
+		--kr-qr-info: row;
+		--kr-qr-info-align: flex-end;
+		--kr-qr-view: none;
+		--kr-qr-save: inline-flex;
+	}
+}
+
+.apeiron-kartu-rekening__body--qr {
+	flex-direction: var(--kr-qr-flow);
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px 12px;
+	padding-top: 6px;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__qr,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__qr:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__qr:focus {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--kr-qr-size);
+	height: var(--kr-qr-size);
+	margin: 0;
+	padding: 6px;
+	overflow: hidden;
+	border: 0;
+	border-radius: 10px;
+	background: #ffffff;
+	box-shadow: none;
+	color: #4d5766;
+	font-size: 12.5px;
+	line-height: 1.35;
+	text-align: center;
+}
+
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__qr {
+	cursor: zoom-in;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__qr img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	max-width: none;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: contain;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__qr:focus-visible {
+	outline: 2px solid var(--kr-text);
+	outline-offset: 2px;
+}
+
+.apeiron-kartu-rekening__qr-info {
+	display: flex;
+	flex: 1;
+	flex-direction: var(--kr-qr-info);
+	align-items: var(--kr-qr-info-align);
+	align-self: stretch;
+	justify-content: space-between;
+	gap: 12px;
+	min-width: 0;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__view {
+	display: var(--kr-qr-view);
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__save {
+	display: var(--kr-qr-save);
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__icon--line svg,
+.apeiron-kartu-rekening .apeiron-kartu-rekening__close svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.4;
+}
+
+/* A sheet from the bottom on phones, a centred window on wider screens. */
+.apeiron-kartu-rekening__sheet {
+	position: fixed;
+	inset: auto 0 0;
+	width: 100%;
+	max-width: 440px;
+	max-height: 100vh;
+	max-height: 100dvh;
+	margin: 0 auto;
+	padding: 18px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: 22px 22px 0 0;
+	background: #ffffff;
+	color: #1c2430;
+	text-align: center;
+}
+
+.apeiron-kartu-rekening__sheet[open] {
+	animation: apeiron-kr-sheet 0.4s var(--kr-ease) both;
+}
+
+.apeiron-kartu-rekening__sheet::backdrop {
+	background: rgba(16, 20, 28, 0.6);
+}
+
+@media (min-width: 640px) {
+	.apeiron-kartu-rekening__sheet {
+		inset: 0;
+		height: fit-content;
+		margin: auto;
+		border-radius: 22px;
+	}
+}
+
+.apeiron-kartu-rekening__sheet-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet-top img {
+	display: block;
+	width: 70px;
+	height: 26px;
+	border-radius: 0;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__close,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__close:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__close:focus {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #eef0f3;
+	box-shadow: none;
+	color: #1c2430;
+	cursor: pointer;
+}
+
+.apeiron-kartu-rekening__close svg {
+	display: block;
+	width: 18px;
+	height: 18px;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet-qr {
+	display: block;
+	width: min(100%, 300px);
+	height: auto;
+	max-height: 56vh;
+	margin: 16px auto 12px;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: contain;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet-name {
+	margin: 0;
+	color: inherit;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet-save,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__sheet-save:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__sheet-save:focus {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 48px;
+	margin: 16px 0 0;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--kr-done);
+	box-shadow: none;
+	color: #ffffff;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	letter-spacing: normal;
+	line-height: 1.2;
+	text-transform: none;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet-save:focus-visible,
+.apeiron-kartu-rekening .apeiron-kartu-rekening__close:focus-visible {
+	outline: 2px solid var(--kr-done);
+	outline-offset: 2px;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet-help {
+	margin: 12px 0 0;
+	color: #4d5766;
+	font-size: 14px;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+@keyframes apeiron-kr-sheet {
+	from {
+		opacity: 0;
+		transform: translateY(40px);
+	}
+}
+
+/* ---------- Layouts ---------- */
+
+.apeiron-kartu-rekening__cards {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--kr-gap);
+}
+
+@container (min-width: 640px) {
+	.apeiron-kartu-rekening--list .apeiron-kartu-rekening__card {
+		width: calc(50% - var(--kr-gap) / 2);
+	}
+}
+
+/* All cards share one grid cell, so they are equally tall; each step back is lower and narrower. */
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__cards {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	isolation: isolate;
+	max-width: var(--kr-width);
+	margin: 0 auto;
+	padding-bottom: calc(var(--kr-peek) * var(--kr-behind, 0) + 14px);
+	cursor: pointer;
+	touch-action: pan-y;
+	transition: padding-bottom 0.55s var(--kr-ease);
+}
+
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__card {
+	grid-area: 1 / 1;
+	box-shadow: var(--kr-shadow, 0 1px 4px rgba(20, 16, 8, 0.12), 0 8px 18px -4px rgba(20, 16, 8, 0.2)), inset 0 0 0 400px transparent;
+	transform: translateY(calc(var(--kr-peek) * var(--kr-place, 0))) scale(calc(1 - var(--kr-place, 0) * 0.07));
+	transform-origin: 50% 100%;
+	transition: transform 0.55s var(--kr-ease), opacity 0.3s;
+}
+
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__card:not(.is-open) {
+	box-shadow: var(--kr-shadow, 0 1px 4px rgba(20, 16, 8, 0.12), 0 8px 18px -4px rgba(20, 16, 8, 0.2)), inset 0 0 0 400px var(--kr-shade);
+}
+
+/* Expanded: every card in full, one below the other. */
+.apeiron-kartu-rekening.is-expanded .apeiron-kartu-rekening__cards {
+	padding-bottom: calc((var(--kr-height, 0px) + var(--kr-gap)) * var(--kr-last, 0) + 14px);
+	cursor: default;
+}
+
+.apeiron-kartu-rekening.is-expanded .apeiron-kartu-rekening__card {
+	transform: translateY(calc((100% + var(--kr-gap)) * var(--kr-order, 0)));
+}
+
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__number {
+	cursor: text;
+}
+
+/* Only the edge of a card behind shows, never a slice of its text. */
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__head,
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__body {
+	transition: opacity 0.3s;
+}
+
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__card:not(.is-open):not(.is-leaving) .apeiron-kartu-rekening__head,
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__card:not(.is-open):not(.is-leaving) .apeiron-kartu-rekening__body {
+	opacity: 0;
+}
+
+.apeiron-kartu-rekening.is-stacked .apeiron-kartu-rekening__card.is-leaving {
+	animation: apeiron-kr-leave 0.6s ease-in-out;
+}
+
+.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__cards {
+	flex-wrap: nowrap;
+	justify-content: flex-start;
+	padding: 10px 14px 34px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__cards::-webkit-scrollbar {
+	display: none;
+}
+
+.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__card {
+	flex: none;
+	width: 84%;
+	scroll-snap-align: center;
+}
+
+/* Auto margins center the row only when it fits, so the first card stays reachable when it does not. */
+.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__card:first-child {
+	margin-left: auto;
+}
+
+.apeiron-kartu-rekening--slide .apeiron-kartu-rekening__card:last-child {
+	margin-right: auto;
+}
+
+.apeiron-kartu-rekening__dots {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.apeiron-kartu-rekening__dots[hidden] {
+	display: none;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__dot {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	min-width: 0;
+	height: 32px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	box-shadow: none;
+	color: var(--kr-hint);
+	cursor: pointer;
+}
+
+.apeiron-kartu-rekening__dot::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 8px;
+	background: currentColor;
+	opacity: 0.4;
+	transition: width 0.3s, opacity 0.3s;
+}
+
+.apeiron-kartu-rekening__dot[aria-current="true"]::before {
+	width: 22px;
+	opacity: 1;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__dot:focus-visible {
+	outline: 2px solid currentColor;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__toggle,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__toggle:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__toggle:focus {
+	display: block;
+	min-height: 44px;
+	margin: 4px auto 0;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	box-shadow: none;
+	color: var(--kr-hint);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 500;
+	letter-spacing: normal;
+	text-decoration: underline;
+	text-transform: none;
+	text-underline-offset: 4px;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__toggle[hidden] {
+	display: none;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__toggle:focus-visible {
+	outline: 2px solid currentColor;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__hint {
+	margin: 18px 0 0;
+	color: var(--kr-hint);
+	text-align: center;
+}
+
+.apeiron-kartu-rekening__status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Only a failed copy needs to be seen; a successful one already shows on the button. */
+.apeiron-kartu-rekening__status.is-visible {
+	position: static;
+	width: auto;
+	height: auto;
+	margin-top: 12px;
+	clip-path: none;
+	color: var(--kr-hint);
+	text-align: center;
+	white-space: normal;
+}
+
+/* ---------- Shine, one sweep at a time (JS adds the class while the cards are on screen) ---------- */
+
+.apeiron-kartu-rekening.is-shining .apeiron-kartu-rekening__card::after {
+	animation: apeiron-kr-sheen 1.4s ease-in-out both;
+	animation-delay: calc(var(--kr-index) * 110ms);
+}
+
+.apeiron-kartu-rekening.is-stacked.is-shining .apeiron-kartu-rekening__card:not(.is-open)::after {
+	animation: none;
+}
+
+.apeiron-kartu-rekening.is-stacked.is-shining:not(.is-expanded) .apeiron-kartu-rekening__card::after {
+	animation-delay: 0s;
+}
+
+/* ---------- Entrance ---------- */
+
+.apeiron-kartu-rekening.is-waiting .apeiron-kartu-rekening__card {
+	opacity: 0;
+}
+
+.apeiron-kartu-rekening.is-entering .apeiron-kartu-rekening__card {
+	animation: apeiron-kr-up 0.7s var(--kr-ease) both;
+	animation-delay: calc(var(--kr-index) * 110ms);
+}
+
+.apeiron-kartu-rekening.is-stacked.is-entering .apeiron-kartu-rekening__card {
+	animation-name: apeiron-kr-deal;
+}
+
+.apeiron-kartu-rekening.is-entering .apeiron-kartu-rekening__card::after {
+	animation: apeiron-kr-sheen 1.1s ease-out both;
+	animation-delay: calc(var(--kr-index) * 110ms + 500ms);
+}
+
+@keyframes apeiron-kr-up {
+	from {
+		opacity: 0;
+		transform: translateY(38px) scale(0.96);
+	}
+}
+
+@keyframes apeiron-kr-deal {
+	from {
+		opacity: 0;
+		transform: translateY(70px) scale(0.88);
+	}
+}
+
+/* The front card lifts off and fades, then turns up at the back of the stack. */
+@keyframes apeiron-kr-leave {
+	0% {
+		z-index: 99;
+		transform: none;
+	}
+	50% {
+		z-index: 99;
+		opacity: 0;
+		transform: translateY(-22%) scale(0.98);
+	}
+	51% {
+		z-index: 0;
+		opacity: 0;
+		transform: translateY(0) scale(0.8);
+	}
+	100% {
+		z-index: 0;
+	}
+}
+
+@keyframes apeiron-kr-sheen {
+	0% {
+		opacity: 1;
+		transform: translateX(-160%) skewX(-18deg);
+	}
+	99% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(300%) skewX(-18deg);
+	}
+}
+
+@keyframes apeiron-kr-pop {
+	from {
+		opacity: 0;
+		transform: scale(0.4);
+	}
+}
+
+@keyframes apeiron-kr-draw {
+	from {
+		stroke-dashoffset: 14;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.apeiron-kartu-rekening *,
+	.apeiron-kartu-rekening *::before,
+	.apeiron-kartu-rekening *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

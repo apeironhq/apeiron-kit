@@ -1,0 +1,10 @@
+Bank and e-wallet logos in this folder come from idn-finlogos 2.5.0
+https://github.com/hafidznoor/idn-finlogos
+Collection copyright (c) 2026 Hafidz Noor Fauzi, licensed under CC BY-NC 4.0
+https://creativecommons.org/licenses/by-nc/4.0/
+
+Changes: cropped to the visible artwork and renamed. The files in dark/ have
+their dark colours lightened, and those in white/ are single-colour versions.
+
+All names and logos are trademarks of their respective owners and are used
+only to identify the account. No endorsement or affiliation is implied.

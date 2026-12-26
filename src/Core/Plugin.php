@@ -167,7 +167,8 @@ class Plugin {
 	}
 
 	private function should_register_license_manager(): bool {
-		if ( wp_doing_cron() || ( is_admin() && ! wp_doing_ajax() ) ) {
+		// Halaman depan ikut mendaftar agar cadangan pemeriksaan lisensi berjalan saat WP-Cron mati.
+		if ( ! wp_doing_ajax() ) {
 			return true;
 		}
 

@@ -16,6 +16,8 @@ return [
 	'ApeironKit\Admin\Tabs\LicenseTab' => 'Admin/Tabs/LicenseTab.php',
 	'ApeironKit\Admin\Tabs\SocialProofTab' => 'Admin/Tabs/SocialProofTab.php',
 	'ApeironKit\Admin\Tabs\StickerTab' => 'Admin/Tabs/StickerTab.php',
+	'ApeironKit\Admin\Ajax\WdsBankHandler' => 'Admin/Ajax/WdsBankHandler.php',
+	'ApeironKit\Admin\Tabs\WdsBankTab' => 'Admin/Tabs/WdsBankTab.php',
 	'ApeironKit\Admin\Tabs\UcapanTamuTab' => 'Admin/Tabs/UcapanTamuTab.php',
 	'ApeironKit\Admin\WidgetCatalog' => 'Admin/WidgetCatalog.php',
 	'ApeironKit\Core\Activator' => 'Core/Activator.php',
@@ -118,6 +120,7 @@ return [
 	'ApeironKit\Support\SocialProofSettings' => 'Support/SocialProofSettings.php',
 	'ApeironKit\Support\StickerManager' => 'Support/StickerManager.php',
 	'ApeironKit\Support\UcapanTamuSettings' => 'Support/UcapanTamuSettings.php',
+	'ApeironKit\Support\WdsBankList' => 'Support/WdsBankList.php',
 	'ApeironKit\Support\WidgetRegistry' => 'Support/WidgetRegistry.php',
 	'ApeironKit\Support\WidgetUsageIndex' => 'Support/WidgetUsageIndex.php',
 ];

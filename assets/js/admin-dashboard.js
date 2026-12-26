@@ -279,6 +279,10 @@
             invalidateTab('ucapan-tamu');
           }
 
+          if (action === 'apeiron_save_wds_bank') {
+            invalidateTab('wds-bank');
+          }
+
           if (action === 'apeiron_save_form_order' || action === 'apeiron_test_form_order') {
             invalidateTab('form-order');
           }

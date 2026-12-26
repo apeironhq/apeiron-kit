@@ -38,6 +38,7 @@ class Plugin {
 		'daftar_hadiah_catalogs' => 'apeiron_load_daftar_hadiah_catalogs',
 		'daftar_hadiah_sync'    => 'apeiron_sync_daftar_hadiah',
 		'daftar_hadiah_reservations' => 'apeiron_read_daftar_hadiah_reservations',
+		'wds_bank_save'         => 'apeiron_save_wds_bank',
 	];
 
 	private const LICENSE_AJAX_ACTIONS = [

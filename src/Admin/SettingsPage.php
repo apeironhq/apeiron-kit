@@ -13,13 +13,16 @@ use ApeironKit\Admin\Tabs\SocialProofTab;
 use ApeironKit\Admin\Tabs\UcapanTamuTab;
 use ApeironKit\Admin\Tabs\FormOrderTab;
 use ApeironKit\Admin\Tabs\DaftarHadiahTab;
+use ApeironKit\Admin\Tabs\WdsBankTab;
 use ApeironKit\Admin\Ajax\FormOrderHandler;
 use ApeironKit\Admin\Ajax\DaftarHadiahHandler;
 use ApeironKit\Admin\Ajax\SocialProofHandler;
 use ApeironKit\Admin\Ajax\UcapanTamuHandler;
+use ApeironKit\Admin\Ajax\WdsBankHandler;
 use ApeironKit\Admin\Ajax\WidgetToggleHandler;
 use ApeironKit\Core\LicenseManager;
 use ApeironKit\Core\Plugin;
+use ApeironKit\Support\WdsBankList;
 
 /** Kelola halaman admin dan tampilkan konten melalui tab. */
 class SettingsPage {
@@ -42,6 +45,7 @@ class SettingsPage {
 		'daftar_hadiah_catalogs' => [ DaftarHadiahHandler::class, 'load_catalogs' ],
 		'daftar_hadiah_sync'    => [ DaftarHadiahHandler::class, 'sync_catalog' ],
 		'daftar_hadiah_reservations' => [ DaftarHadiahHandler::class, 'read_reservations' ],
+		'wds_bank_save'         => [ WdsBankHandler::class, 'save' ],
 	];
 
 	private string $main_slug   = 'apeiron-kit';
@@ -56,6 +60,7 @@ class SettingsPage {
 	private ?UcapanTamuTab $ucapan_tamu_tab = null;
 	private ?FormOrderTab $form_order_tab = null;
 	private ?DaftarHadiahTab $daftar_hadiah_tab = null;
+	private ?WdsBankTab $wds_bank_tab = null;
 
 	public function __construct( ?LicenseManager $license_manager = null ) {
 		$this->license_manager = $license_manager;
@@ -150,6 +155,7 @@ class SettingsPage {
 			'daftar-hadiah',
 			'ucapan-tamu',
 			'social-proof',
+			'wds-bank',
 			'stickers',
 			'license',
 		];
@@ -319,6 +325,9 @@ class SettingsPage {
 				],
 			],
 		];
+		if ( WdsBankList::wds_active() ) {
+			$groups[1]['items']['wds-bank'] = [ __( 'Bank WeddingSaas', 'apeiron-kit' ), 'bank' ];
+		}
 		?>
 		<aside class="apeiron-dashboard-nav" aria-label="<?php esc_attr_e( 'Navigasi Apeiron Kit', 'apeiron-kit' ); ?>">
 			<?php foreach ( $groups as $group ) : ?>
@@ -374,6 +383,11 @@ class SettingsPage {
 		if ( 'daftar-hadiah' === $active_tab ) {
 			$this->daftar_hadiah_tab ??= new DaftarHadiahTab();
 			$this->daftar_hadiah_tab->render();
+			return;
+		}
+		if ( 'wds-bank' === $active_tab ) {
+			$this->wds_bank_tab ??= new WdsBankTab();
+			$this->wds_bank_tab->render();
 			return;
 		}
 
@@ -511,6 +525,21 @@ class SettingsPage {
 			$this->get_admin_asset_version( 'assets/js/admin-daftar-hadiah', 'js' ),
 			true
 		);
+		if ( WdsBankList::wds_active() ) {
+			wp_enqueue_style(
+				'apeiron-kit-admin-wds-bank',
+				$this->get_admin_asset_url( 'assets/css/admin-wds-bank', 'css' ),
+				[],
+				$this->get_admin_asset_version( 'assets/css/admin-wds-bank', 'css' )
+			);
+			wp_enqueue_script(
+				'apeiron-kit-admin-wds-bank',
+				$this->get_admin_asset_url( 'assets/js/admin-wds-bank', 'js' ),
+				[ 'jquery' ],
+				$this->get_admin_asset_version( 'assets/js/admin-wds-bank', 'js' ),
+				true
+			);
+		}
 
 		wp_enqueue_script(
 			'apeiron-kit-admin-widgets',

@@ -19,6 +19,7 @@ trait RegistersContentControls {
 		$this->register_account_controls();
 		$this->register_header_controls();
 		$this->register_display_controls();
+		$this->register_confirm_controls();
 		$this->register_label_controls();
 	}
 
@@ -264,6 +265,91 @@ trait RegistersContentControls {
 		$this->end_controls_section();
 	}
 
+	private function register_confirm_controls(): void {
+		$this->start_controls_section(
+			'section_confirm',
+			[ 'label' => __( 'Konfirmasi Transfer', 'apeiron-kit' ) ]
+		);
+
+		$when_on = [ 'condition' => [ 'show_confirm' => 'yes' ] ];
+
+		$this->add_kr_switch( 'show_confirm', __( 'Tampilkan Konfirmasi', 'apeiron-kit' ), __( 'Tombol di bawah kartu agar tamu mengabari lewat WhatsApp setelah transfer. Data tidak disimpan di situs.', 'apeiron-kit' ), [ 'default' => '' ] );
+		$this->add_control(
+			'confirm_phone',
+			[
+				'label'       => __( 'Nomor WhatsApp Penerima', 'apeiron-kit' ),
+				'type'        => Controls_Manager::TEXT,
+				'placeholder' => '081234567890',
+				'label_block' => true,
+				'description' => __( 'Tombol tidak ditampilkan ke tamu bila nomor kosong.', 'apeiron-kit' ),
+				'dynamic'     => [ 'active' => true ],
+			] + $when_on
+		);
+		$this->add_control(
+			'confirm_question',
+			[
+				'label'       => __( 'Teks di Atas Tombol', 'apeiron-kit' ),
+				'type'        => Controls_Manager::TEXT,
+				'default'     => __( 'Sudah transfer?', 'apeiron-kit' ),
+				'label_block' => true,
+				'dynamic'     => [ 'active' => true ],
+			] + $when_on
+		);
+		$this->add_control(
+			'confirm_button',
+			[
+				'label'       => __( 'Teks Tombol', 'apeiron-kit' ),
+				'type'        => Controls_Manager::TEXT,
+				'default'     => __( 'Konfirmasi Transfer', 'apeiron-kit' ),
+				'label_block' => true,
+				'description' => __( 'Juga menjadi judul formulirnya.', 'apeiron-kit' ),
+				'dynamic'     => [ 'active' => true ],
+			] + $when_on
+		);
+		$this->add_kr_switch( 'confirm_amount', __( 'Tanyakan Nominal', 'apeiron-kit' ), '', [ 'default' => '' ] + $when_on );
+		$this->add_kr_switch( 'confirm_wish', __( 'Tanyakan Ucapan', 'apeiron-kit' ), '', $when_on );
+		$this->add_control(
+			'confirm_message',
+			[
+				'label'       => __( 'Isi Pesan', 'apeiron-kit' ),
+				'type'        => Controls_Manager::TEXTAREA,
+				'rows'        => 5,
+				'default'     => $this->default_confirm_message(),
+				'description' => __( 'Token: [nama], [rekening], [nominal], [ucapan]. Baris yang isiannya kosong tidak ikut dikirim.', 'apeiron-kit' ),
+			] + $when_on
+		);
+
+		$this->add_control( 'confirm_texts_heading', [ 'label' => __( 'Teks Form', 'apeiron-kit' ), 'type' => Controls_Manager::HEADING, 'separator' => 'before' ] + $when_on );
+		$texts = $this->confirm_texts( [] );
+		foreach ( [
+			'name'     => __( 'Label Nama', 'apeiron-kit' ),
+			'account'  => __( 'Label Rekening Tujuan', 'apeiron-kit' ),
+			'amount'   => __( 'Label Nominal', 'apeiron-kit' ),
+			'wish'     => __( 'Label Ucapan', 'apeiron-kit' ),
+			'optional' => __( 'Keterangan Tidak Wajib', 'apeiron-kit' ),
+			'send'     => __( 'Teks Tombol Kirim', 'apeiron-kit' ),
+			'note'     => __( 'Keterangan di Bawah Tombol', 'apeiron-kit' ),
+		] as $key => $label ) {
+			$condition = [ 'show_confirm' => 'yes' ];
+			if ( 'amount' === $key || 'wish' === $key ) {
+				$condition[ 'confirm_' . $key ] = 'yes';
+			}
+			$this->add_control(
+				'confirm_text_' . $key,
+				[
+					'label'       => $label,
+					'type'        => Controls_Manager::TEXT,
+					'default'     => $texts[ $key ],
+					'label_block' => true,
+					'dynamic'     => [ 'active' => true ],
+					'condition'   => $condition,
+				]
+			);
+		}
+
+		$this->end_controls_section();
+	}
+
 	private function register_label_controls(): void {
 		$this->start_controls_section(
 			'section_labels',
@@ -350,10 +436,10 @@ trait RegistersContentControls {
 		];
 	}
 
-	private function add_kr_switch( string $name, string $label, string $description = '' ): void {
+	private function add_kr_switch( string $name, string $label, string $description = '', array $args = [] ): void {
 		$this->add_control(
 			$name,
-			[
+			$args + [
 				'label'        => $label,
 				'type'         => Controls_Manager::SWITCHER,
 				'label_on'     => __( 'Ya', 'apeiron-kit' ),

@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** @var bool   $has_qr */
 /** @var string $title_tag */
 /** @var string $render_attributes */
+/** @var array|null $confirm */
 $title    = trim( (string) ( $settings['title'] ?? '' ) );
 $subtitle = trim( (string) ( $settings['subtitle'] ?? '' ) );
 $icons    = [ 'copy' => $settings['copy_icon'] ?? [], 'done' => $settings['copied_icon'] ?? [] ];
@@ -133,6 +134,28 @@ $icons    = [ 'copy' => $settings['copy_icon'] ?? [], 'done' => $settings['copie
 	<?php endif; ?>
 	<?php if ( '' !== $hint ) : ?>
 		<p class="apeiron-kartu-rekening__hint"><?php echo esc_html( $hint ); ?></p>
+	<?php endif; ?>
+	<?php if ( $confirm ) : ?>
+		<?php $question = trim( (string) ( $settings['confirm_question'] ?? '' ) ); ?>
+		<div class="apeiron-kartu-rekening__confirm" data-confirm="<?php echo esc_attr( (string) wp_json_encode( $confirm ) ); ?>">
+			<?php if ( '' !== $question ) : ?>
+				<p class="apeiron-kartu-rekening__confirm-question"><?php echo esc_html( $question ); ?></p>
+			<?php endif; ?>
+			<button type="button" class="apeiron-kartu-rekening__confirm-button">
+				<span class="apeiron-kartu-rekening__icon" aria-hidden="true">
+					<?php if ( ! empty( $settings['confirm_icon']['value'] ) ) : ?>
+						<?php \Elementor\Icons_Manager::render_icon( $settings['confirm_icon'], [ 'aria-hidden' => 'true' ] ); ?>
+					<?php else : ?>
+						<?php echo $this->whatsapp_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>
+					<?php endif; ?>
+				</span>
+				<span><?php echo esc_html( $confirm['title'] ); ?></span>
+			</button>
+			<?php if ( '' === $confirm['phone'] ) : ?>
+				<p class="apeiron-kartu-rekening__confirm-question"><?php esc_html_e( 'Isi Nomor WhatsApp agar tombol ini tampil ke tamu.', 'apeiron-kit' ); ?></p>
+			<?php endif; ?>
+		</div>
+		<?php require __DIR__ . '/konfirmasi-transfer.php'; ?>
 	<?php endif; ?>
 	<?php if ( $has_qr ) : ?>
 		<dialog class="apeiron-kartu-rekening__sheet" aria-label="<?php esc_attr_e( 'Kode QRIS', 'apeiron-kit' ); ?>">

@@ -64,6 +64,7 @@ _.each( settings.accounts, function ( row ) {
 		bank: name,
 		logo: upload || ( bank ? logoBase + slug + '.svg' : '' ),
 		size: ! upload && bank ? [ bank[3], bank[4] ] : null,
+		plain: bank ? kr.base + slug + '.svg' : '',
 		color: bank ? bank[2] : '',
 		label: text( bank && 'wallet' === bank[1] ? 'label_wallet' : 'label_account' ),
 		number: number,
@@ -85,6 +86,20 @@ if ( cards.length ) {
 	var title = str( settings.title );
 	var subtitle = str( settings.subtitle );
 	var qrHelp = str( settings.qr_help );
+	var question = str( settings.confirm_question );
+	var phone = plain( settings.confirm_phone ).replace( /\?[^]*$|[^\d+]/g, '' ).replace( /^(?:\+?62)?0+|^(?=8)/, '62' );
+	var confirm = 'yes' === settings.show_confirm ? {
+		phone: /^\+?\d{9,15}$/.test( phone ) ? phone.replace( '+', '' ) : '',
+		title: text( 'confirm_button' ),
+		message: text( 'confirm_message' ),
+		texts: _.mapObject( kr.text.confirm_texts, function ( fallback, key ) {
+			var value = settings[ 'confirm_text_' + key ];
+			return 'string' === typeof value && ( value.trim() || 'optional' === key || 'note' === key ) ? value.trim() : fallback;
+		} ),
+		nominal: 'yes' === settings.confirm_amount,
+		ucapan: 'yes' === settings.confirm_wish,
+		accounts: cards.map( function ( card ) { return [ card.bank, card.owner, card.plain ]; } )
+	} : null;
 	var icon = function ( value, fallback ) {
 		if ( ! value || ! value.value ) { return fallback; }
 		var drawn = elementor.helpers.renderIcon( view, value, { 'aria-hidden': 'true' }, 'i', 'object' );
@@ -188,6 +203,21 @@ if ( cards.length ) {
 	<# } #>
 	<# if ( hint ) { #>
 		<p class="apeiron-kartu-rekening__hint">{{{ esc( hint ) }}}</p>
+	<# } #>
+	<# if ( confirm ) { #>
+		<div class="apeiron-kartu-rekening__confirm" data-confirm="{{ JSON.stringify( confirm ) }}">
+			<# if ( question ) { #>
+				<p class="apeiron-kartu-rekening__confirm-question">{{{ esc( question ) }}}</p>
+			<# } #>
+			<button type="button" class="apeiron-kartu-rekening__confirm-button">
+				<span class="apeiron-kartu-rekening__icon" aria-hidden="true">{{{ icon( settings.confirm_icon, '<?php echo $this->whatsapp_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>' ) }}}</span>
+				<span>{{{ esc( confirm.title ) }}}</span>
+			</button>
+			<# if ( ! confirm.phone ) { #>
+				<p class="apeiron-kartu-rekening__confirm-question"><?php esc_html_e( 'Isi Nomor WhatsApp agar tombol ini tampil ke tamu.', 'apeiron-kit' ); ?></p>
+			<# } #>
+		</div>
+		<?php require __DIR__ . '/konfirmasi-transfer.php'; ?>
 	<# } #>
 	<# if ( _.some( cards, function ( card ) { return card.qr; } ) ) { #>
 		<dialog class="apeiron-kartu-rekening__sheet" aria-label="{{{ esc( kr.text.qris ) }}}">

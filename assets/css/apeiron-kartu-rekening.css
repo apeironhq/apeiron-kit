@@ -582,11 +582,20 @@
 }
 
 .apeiron-kartu-rekening__sheet[open] {
-	animation: apeiron-kr-sheet 0.4s var(--kr-ease) both;
+	animation: apeiron-kr-sheet 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.apeiron-kartu-rekening__sheet[open].is-closing {
+	animation: apeiron-kr-sheet-out 0.24s ease-in both;
 }
 
 .apeiron-kartu-rekening__sheet::backdrop {
 	background: rgba(16, 20, 28, 0.6);
+	animation: apeiron-kr-fade 0.3s ease-out both;
+}
+
+.apeiron-kartu-rekening__sheet.is-closing::backdrop {
+	animation: apeiron-kr-fade-out 0.24s ease-in both;
 }
 
 @media (min-width: 640px) {
@@ -595,6 +604,16 @@
 		height: fit-content;
 		margin: auto;
 		border-radius: 22px;
+	}
+
+	.apeiron-kartu-rekening__sheet[open] {
+		animation-name: apeiron-kr-window;
+		animation-duration: 0.32s;
+	}
+
+	.apeiron-kartu-rekening__sheet[open].is-closing {
+		animation-name: apeiron-kr-window-out;
+		animation-duration: 0.18s;
 	}
 }
 
@@ -695,10 +714,263 @@
 	text-wrap: pretty;
 }
 
+/* ---------- Transfer confirmation ---------- */
+
+.apeiron-kartu-rekening__confirm {
+	margin-top: 24px;
+	text-align: center;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__confirm-question {
+	margin: 0 0 10px;
+	color: var(--kr-confirm-question, var(--kr-subtitle));
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__confirm-button + .apeiron-kartu-rekening__confirm-question {
+	margin: 10px 0 0;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__confirm-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	max-width: 100%;
+	min-height: 48px;
+	margin: 0;
+	padding: 10px 24px;
+	border: 0;
+	border-radius: var(--kr-confirm-radius, 12px);
+	box-shadow: none;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	letter-spacing: normal;
+	line-height: 1.2;
+	text-transform: none;
+}
+
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__confirm-button,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__confirm-button:hover,
+.apeiron-kartu-rekening button.apeiron-kartu-rekening__confirm-button:focus {
+	border: 0;
+	background: var(--kr-confirm-bg, var(--apeiron-primary, #083c57));
+	color: var(--kr-confirm-text, #ffffff);
+}
+
+.apeiron-kartu-rekening__confirm-button .apeiron-kartu-rekening__icon {
+	width: var(--kr-confirm-icon, 20px);
+	height: var(--kr-confirm-icon, 20px);
+	font-size: var(--kr-confirm-icon, 20px);
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__confirm-button:focus-visible {
+	outline: 2px solid var(--kr-confirm-bg, var(--apeiron-primary, #083c57));
+	outline-offset: 2px;
+}
+
+.apeiron-kartu-rekening__sheet--confirm {
+	--kr-done: var(--kr-form-active, var(--kr-confirm-bg, var(--apeiron-primary, #083c57)));
+	--kr-field: var(--kr-field-bg, #ffffff);
+	background: var(--kr-form-bg, #ffffff);
+	color: var(--kr-form-text, #1c2430);
+	text-align: left;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet--confirm button.apeiron-kartu-rekening__sheet-save {
+	border-radius: var(--kr-confirm-radius, 12px);
+	background: var(--kr-send-bg, var(--kr-confirm-bg, var(--apeiron-primary, #083c57)));
+	color: var(--kr-send-text, var(--kr-confirm-text, #ffffff));
+}
+
+.apeiron-kartu-rekening__sheet--confirm .apeiron-kartu-rekening__sheet-save .apeiron-kartu-rekening__icon {
+	width: 20px;
+	height: 20px;
+}
+
+/* Mixed from the form's own colours, so it fits any background. */
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet--confirm button.apeiron-kartu-rekening__close {
+	flex: none;
+	background: color-mix(in srgb, currentColor 9%, transparent);
+	color: inherit;
+}
+
+/* Stays in view, so a long form can always be closed; the margins undo the padding of the sheet. */
+.apeiron-kartu-rekening__sheet--confirm .apeiron-kartu-rekening__sheet-top {
+	position: sticky;
+	top: -18px;
+	z-index: 1;
+	gap: 12px;
+	margin: -18px -24px -6px;
+	padding: 18px 24px 6px;
+	background: var(--kr-form-bg, #ffffff);
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__sheet--confirm .apeiron-kartu-rekening__sheet-help {
+	color: var(--kr-form-muted, #4d5766);
+	text-align: center;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__form {
+	margin: 0;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__field {
+	display: block;
+	min-width: 0;
+	margin: 14px 0 0;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__field legend {
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font: inherit;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__field small {
+	color: var(--kr-form-muted, #5b6575);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+/* Tripled: Elementor site settings style every field with three classes' worth of weight. 16px keeps iOS from zooming in. */
+.apeiron-kartu-rekening .apeiron-kartu-rekening__input.apeiron-kartu-rekening__input.apeiron-kartu-rekening__input {
+	display: block;
+	width: 100%;
+	min-height: var(--kr-field-height, 46px);
+	margin: 6px 0 0;
+	padding: 4px 13px;
+	border: var(--kr-field-line, 1px) solid var(--kr-field-border, #c3cad4);
+	border-radius: var(--kr-field-radius, 10px);
+	background: var(--kr-field);
+	box-shadow: none;
+	color: var(--kr-field-text, #1c2430);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.45;
+}
+
+.apeiron-kartu-rekening textarea.apeiron-kartu-rekening__input.apeiron-kartu-rekening__input.apeiron-kartu-rekening__input {
+	height: var(--kr-wish-height, auto);
+	min-height: 0;
+	padding: 10px 13px;
+	resize: vertical;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__input.apeiron-kartu-rekening__input.apeiron-kartu-rekening__input:focus {
+	border-color: var(--kr-done);
+	outline: 0;
+}
+
+.apeiron-kartu-rekening__accounts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__account {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 7px;
+	min-width: 0;
+	min-height: var(--kr-account-height, 64px);
+	margin: 0;
+	padding: 10px 12px;
+	border: var(--kr-field-line, 1px) solid var(--kr-field-border, #c3cad4);
+	border-radius: var(--kr-field-radius, 12px);
+	background: var(--kr-field);
+	color: var(--kr-field-text, #1c2430);
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__account input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+	opacity: 0;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__account:has(:checked) {
+	border-color: var(--kr-done);
+	background: color-mix(in srgb, var(--kr-done) 7%, var(--kr-field));
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__account:has(:focus-visible) {
+	outline: 2px solid var(--kr-done);
+	outline-offset: 3px;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__account img {
+	display: block;
+	width: auto;
+	max-width: 84px;
+	height: 20px;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: contain;
+	object-position: left;
+}
+
+.apeiron-kartu-rekening .apeiron-kartu-rekening__account b {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* Phones: up from the bottom edge and back down. Wider screens: a soft zoom in place. */
 @keyframes apeiron-kr-sheet {
 	from {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes apeiron-kr-sheet-out {
+	to {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes apeiron-kr-window {
+	from {
 		opacity: 0;
-		transform: translateY(40px);
+		transform: translateY(14px) scale(0.94);
+	}
+}
+
+@keyframes apeiron-kr-window-out {
+	to {
+		opacity: 0;
+		transform: translateY(8px) scale(0.96);
+	}
+}
+
+@keyframes apeiron-kr-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes apeiron-kr-fade-out {
+	to {
+		opacity: 0;
 	}
 }
 

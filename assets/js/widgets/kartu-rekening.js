@@ -280,7 +280,7 @@
         sheet.querySelector(P + 'sheet-qr').src = url;
         sheet.querySelector(P + 'sheet-name').textContent = button.getAttribute('data-owner') || '';
         sheet.__qr = button;
-        sheet.showModal();
+        openSheet(sheet);
     }
 
     function saved(state, button) {
@@ -323,22 +323,147 @@
         }).then(function () { button.disabled = false; });
     }
 
+    function openSheet(sheet) {
+        window.clearTimeout(sheet.__timer);
+        sheet.classList.remove('is-closing');
+        if (!sheet.open) sheet.showModal();
+    }
+
+    // The class plays the way out; the sheet itself closes when that is over (the longest one takes 240 ms).
+    function closeSheet(sheet) {
+        if (!sheet.open || sheet.classList.contains('is-closing')) return;
+        if (!reduceMotion) sheet.classList.add('is-closing');
+        sheet.__timer = window.setTimeout(function () {
+            sheet.close();
+            sheet.classList.remove('is-closing');
+        }, reduceMotion ? 0 : 230);
+    }
+
+    function bindSheetClose(sheet) {
+        // Escape and the back gesture on Android.
+        sheet.addEventListener('cancel', function (event) {
+            event.preventDefault();
+            closeSheet(sheet);
+        });
+        sheet.addEventListener('click', function (event) {
+            // The sheet has padding of its own, so only the backdrop lands outside its box.
+            var box = sheet.getBoundingClientRect();
+            var outside = event.target === sheet && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+            if (outside || event.target.closest(P + 'close')) closeSheet(sheet);
+        });
+    }
+
     function bindQr(state) {
         qa(state.list, P + 'card--qr').forEach(function (card) {
             var qr = card.querySelector('[data-qr]');
             if (!qr) return;
+            card.addEventListener('click', function (event) {
+                if (event.target.closest('button')) preselect(state, card);
+            });
             qr.addEventListener('click', function () { openQr(state, qr); });
             card.querySelector(P + 'view').addEventListener('click', function () { openQr(state, qr); });
             card.querySelector(P + 'save').addEventListener('click', function () { saveQr(state, this, qr); });
         });
         if (!state.sheet) return;
-        state.sheet.addEventListener('click', function (event) {
-            // The sheet has padding of its own, so only the backdrop lands outside its box.
-            var box = state.sheet.getBoundingClientRect();
-            var outside = event.target === state.sheet && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
-            if (outside || event.target.closest(P + 'close')) state.sheet.close();
-        });
+        bindSheetClose(state.sheet);
         state.sheet.querySelector(P + 'sheet-save').addEventListener('click', function () { saveQr(state, this, state.sheet.__qr); });
+    }
+
+    /* ---------- Transfer confirmation ---------- */
+
+    function guestName() {
+        try { return (new URLSearchParams(window.location.search).get('to') || '').trim().slice(0, 80); } catch (e) { return ''; }
+    }
+
+    // A line whose answer was left empty is dropped, so the message never shows a bare label.
+    function buildMessage(template, values) {
+        return template.split(/\r?\n/).filter(function (line) {
+            return !Object.keys(values).some(function (key) { return !values[key] && line.indexOf('[' + key + ']') !== -1; });
+        }).join('\n').replace(/\[(nama|rekening|nominal|ucapan)\]/g, function (token, key) { return values[key]; }).trim();
+    }
+
+    function bindConfirm(state) {
+        var box = state.root.querySelector('[data-confirm]');
+        var sheet = state.root.querySelector(P + 'sheet--confirm');
+        if (!box || !sheet) return;
+        if (!sheet.showModal) {
+            box.remove();
+            sheet.remove();
+            return;
+        }
+
+        var config = JSON.parse(box.getAttribute('data-confirm'));
+        var form = sheet.querySelector('form');
+        var fields = form.elements;
+        var accounts = sheet.querySelector(P + 'accounts');
+
+        sheet.setAttribute('aria-label', config.title);
+        sheet.querySelector(P + 'sheet-name').textContent = config.title;
+        qa(sheet, '[data-text]').forEach(function (node) {
+            node.textContent = config.texts[node.getAttribute('data-text')];
+            if (!node.textContent) node.remove();
+        });
+        ['nominal', 'ucapan'].forEach(function (name) {
+            if (!config[name]) fields[name].closest(P + 'field').remove();
+        });
+        state.accounts = config.accounts.map(function (account, i) {
+            var label = document.createElement('label');
+            var radio = document.createElement('input');
+            label.className = 'apeiron-kartu-rekening__account';
+            radio.type = 'radio';
+            radio.name = 'rekening';
+            radio.value = [account[0], account[1]].filter(Boolean).join(' a.n. ');
+            radio.checked = i === 0;
+            label.appendChild(radio);
+            if (account[2]) {
+                var logo = document.createElement('img');
+                logo.src = account[2];
+                logo.alt = account[0];
+                logo.loading = 'lazy';
+                label.appendChild(logo);
+            } else if (account[0]) {
+                label.appendChild(document.createElement('b')).textContent = account[0];
+            }
+            if (account[1]) label.appendChild(document.createElement('span')).textContent = account[1];
+            accounts.appendChild(label);
+            return radio;
+        });
+        fields.nama.value = guestName();
+
+        if (fields.nominal) {
+            fields.nominal.addEventListener('input', function () {
+                var digits = this.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12);
+                this.value = digits ? 'Rp ' + digits.replace(/\B(?=(\d{3})+$)/g, '.') : '';
+            });
+        }
+
+        box.querySelector(P + 'confirm-button').addEventListener('click', function () { openSheet(sheet); });
+        bindSheetClose(sheet);
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            fields.nama.value = fields.nama.value.trim();
+            if (!form.reportValidity() || !config.phone) return;
+            var chosen = state.accounts.filter(function (radio) { return radio.checked; })[0];
+            var link = document.createElement('a');
+            link.href = 'https://wa.me/' + config.phone + '?text=' + encodeURIComponent(buildMessage(config.message, {
+                nama: fields.nama.value,
+                rekening: chosen ? chosen.value : '',
+                nominal: fields.nominal ? fields.nominal.value : '',
+                ucapan: fields.ucapan ? fields.ucapan.value.trim() : ''
+            }));
+            link.target = '_blank';
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            closeSheet(sheet);
+        });
+    }
+
+    // The account a guest just used is the one they are about to confirm.
+    function preselect(state, element) {
+        var radio = state.accounts && state.accounts[state.cards.indexOf(element.closest(P + 'card'))];
+        if (radio) radio.checked = true;
     }
 
     /* ---------- Setup ---------- */
@@ -357,16 +482,20 @@
             dotsBox: root.querySelector(P + 'dots'),
             status: root.querySelector(P + 'status'),
             toggle: root.querySelector(P + 'toggle'),
-            sheet: root.querySelector(P + 'sheet'),
+            sheet: root.querySelector(P + 'sheet:not(' + P + 'sheet--confirm)'),
             expanded: false,
             index: 0
         };
         root.__apeironKartuRekening = state;
 
         qa(root, P + 'copy[data-copy]').forEach(function (button) {
-            button.addEventListener('click', function () { copy(state, button); });
+            button.addEventListener('click', function () {
+                preselect(state, button);
+                copy(state, button);
+            });
         });
         bindQr(state);
+        bindConfirm(state);
 
         if (state.cards.length > 1 && state.layout !== 'list') {
             if (state.layout === 'stack') {

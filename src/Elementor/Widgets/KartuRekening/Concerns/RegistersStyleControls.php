@@ -98,6 +98,39 @@ trait RegistersStyleControls {
 		$this->add_kr_slider( 'button_radius', __( 'Radius Sudut', 'apeiron-kit' ), '--kr-btn-radius', 0, 30 );
 		$this->end_controls_section();
 
+		$this->start_kr_style( 'section_style_confirm', __( 'Konfirmasi Transfer', 'apeiron-kit' ), [ 'show_confirm' => 'yes' ] );
+		$this->add_kr_icon( 'confirm_icon', __( 'Ikon Tombol', 'apeiron-kit' ) );
+		$this->add_kr_slider( 'confirm_icon_size', __( 'Ukuran Ikon', 'apeiron-kit' ), '--kr-confirm-icon', 10, 40 );
+		$this->add_kr_typography( 'confirm_typography', __( 'Tipografi Tombol', 'apeiron-kit' ), 'confirm-button' );
+		$this->add_kr_color( 'confirm_bg', __( 'Warna Latar', 'apeiron-kit' ), '--kr-confirm-bg' );
+		$this->add_kr_color( 'confirm_text', __( 'Warna Teks', 'apeiron-kit' ), '--kr-confirm-text' );
+		$this->add_kr_color( 'confirm_question_color', __( 'Warna Teks di Atas Tombol', 'apeiron-kit' ), '--kr-confirm-question' );
+		$this->add_kr_slider( 'confirm_radius', __( 'Radius Sudut', 'apeiron-kit' ), '--kr-confirm-radius', 0, 30 );
+		$this->end_controls_section();
+
+		$this->start_kr_style( 'section_style_form', __( 'Form Konfirmasi', 'apeiron-kit' ), [ 'show_confirm' => 'yes' ] );
+		$this->add_kr_color( 'form_bg', __( 'Warna Latar', 'apeiron-kit' ), '--kr-form-bg' );
+		$this->add_kr_typography( 'form_title_typography', __( 'Tipografi Judul', 'apeiron-kit' ), 'sheet--confirm .apeiron-kartu-rekening__sheet-name' );
+		$this->add_kr_typography( 'form_label_typography', __( 'Tipografi Label', 'apeiron-kit' ), 'field' );
+		$this->add_kr_color( 'form_text', __( 'Warna Judul & Label', 'apeiron-kit' ), '--kr-form-text' );
+		$this->add_kr_color( 'form_muted', __( 'Warna Keterangan', 'apeiron-kit' ), '--kr-form-muted' );
+		$this->add_kr_color( 'form_send_bg', __( 'Latar Tombol Kirim', 'apeiron-kit' ), '--kr-send-bg' );
+		$this->add_kr_color( 'form_send_text', __( 'Teks Tombol Kirim', 'apeiron-kit' ), '--kr-send-text' );
+		$this->end_controls_section();
+
+		$this->start_kr_style( 'section_style_field', __( 'Kolom Form Konfirmasi', 'apeiron-kit' ), [ 'show_confirm' => 'yes' ] );
+		$this->add_kr_typography( 'field_typography', __( 'Tipografi Isian', 'apeiron-kit' ), 'input' );
+		$this->add_kr_color( 'field_text', __( 'Warna Teks', 'apeiron-kit' ), '--kr-field-text' );
+		$this->add_kr_color( 'field_bg', __( 'Warna Latar', 'apeiron-kit' ), '--kr-field-bg' );
+		$this->add_kr_color( 'field_border', __( 'Warna Garis', 'apeiron-kit' ), '--kr-field-border' );
+		$this->add_kr_color( 'field_active', __( 'Warna Terpilih', 'apeiron-kit' ), '--kr-form-active' );
+		$this->add_kr_slider( 'field_height', __( 'Tinggi Kolom', 'apeiron-kit' ), '--kr-field-height', 36, 90 );
+		$this->add_kr_slider( 'field_wish_height', __( 'Tinggi Kolom Ucapan', 'apeiron-kit' ), '--kr-wish-height', 46, 300, [ 'confirm_wish' => 'yes' ] );
+		$this->add_kr_slider( 'field_account_height', __( 'Tinggi Pilihan Rekening', 'apeiron-kit' ), '--kr-account-height', 64, 160 );
+		$this->add_kr_slider( 'field_line', __( 'Tebal Garis', 'apeiron-kit' ), '--kr-field-line', 0, 4 );
+		$this->add_kr_slider( 'field_radius', __( 'Radius Sudut', 'apeiron-kit' ), '--kr-field-radius', 0, 30 );
+		$this->end_controls_section();
+
 		$this->start_kr_style( 'section_style_hint', __( 'Navigasi', 'apeiron-kit' ), [ 'layout!' => 'list' ] );
 		$this->add_kr_color( 'hint_color', __( 'Warna', 'apeiron-kit' ), '--kr-hint' );
 		$this->end_controls_section();

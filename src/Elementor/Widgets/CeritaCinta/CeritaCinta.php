@@ -87,7 +87,7 @@ class CeritaCinta extends BaseWidget {
 	}
 
 	public function get_icon() {
-		return 'eicon-time-line';
+		return 'apeiron-icon-love-story';
 	}
 
 	public function get_keywords() {

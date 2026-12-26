@@ -32,7 +32,7 @@ class PhotoAlbum extends BaseWidget {
 	}
 
 	public function get_icon() {
-		return 'eicon-slider-album';
+		return 'apeiron-icon-photo-album';
 	}
 
 	public function get_keywords() {

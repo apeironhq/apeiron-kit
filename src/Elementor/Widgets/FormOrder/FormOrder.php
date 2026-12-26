@@ -66,7 +66,7 @@ class FormOrder extends BaseWidget {
 	}
 
 	public function get_icon() {
-		return 'eicon-form-horizontal';
+		return 'apeiron-icon-order';
 	}
 
 	public function get_style_depends() {

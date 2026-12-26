@@ -21,62 +21,87 @@
 }
 
 .apeiron-icon-countdown {
-    -webkit-mask-image: url('../icon/stopwatch.svg');
-    mask-image: url('../icon/stopwatch.svg');
+    -webkit-mask-image: url('../icon/stopwatch.svg?v=2');
+    mask-image: url('../icon/stopwatch.svg?v=2');
 }
 
 .apeiron-icon-audio {
-    -webkit-mask-image: url('../icon/sound-wave-circle-sparkle-28-regular.svg');
-    mask-image: url('../icon/sound-wave-circle-sparkle-28-regular.svg');
+    -webkit-mask-image: url('../icon/sound-wave-circle-sparkle-28-regular.svg?v=2');
+    mask-image: url('../icon/sound-wave-circle-sparkle-28-regular.svg?v=2');
 }
 
 .apeiron-icon-form {
-    -webkit-mask-image: url('../icon/clipboard.svg');
-    mask-image: url('../icon/clipboard.svg');
+    -webkit-mask-image: url('../icon/clipboard.svg?v=2');
+    mask-image: url('../icon/clipboard.svg?v=2');
 }
 
 .apeiron-icon-clipboard {
-    -webkit-mask-image: url('../icon/copy.svg');
-    mask-image: url('../icon/copy.svg');
+    -webkit-mask-image: url('../icon/copy.svg?v=2');
+    mask-image: url('../icon/copy.svg?v=2');
 }
 
 .apeiron-icon-comment {
-    -webkit-mask-image: url('../icon/comment-add-01.svg');
-    mask-image: url('../icon/comment-add-01.svg');
+    -webkit-mask-image: url('../icon/comment-add-01.svg?v=2');
+    mask-image: url('../icon/comment-add-01.svg?v=2');
 }
 
 .apeiron-icon-guest,
 .apeiron-icon-manager {
-    -webkit-mask-image: url('../icon/manager-self-service.svg');
-    mask-image: url('../icon/manager-self-service.svg');
+    -webkit-mask-image: url('../icon/manager-self-service.svg?v=2');
+    mask-image: url('../icon/manager-self-service.svg?v=2');
 }
 
 .apeiron-icon-scroll {
-    -webkit-mask-image: url('../icon/mouse-23.svg');
-    mask-image: url('../icon/mouse-23.svg');
+    -webkit-mask-image: url('../icon/mouse-23.svg?v=2');
+    mask-image: url('../icon/mouse-23.svg?v=2');
 }
 
 .apeiron-icon-notification {
-    -webkit-mask-image: url('../icon/notification-bubble.svg');
-    mask-image: url('../icon/notification-bubble.svg');
+    -webkit-mask-image: url('../icon/notification-bubble.svg?v=2');
+    mask-image: url('../icon/notification-bubble.svg?v=2');
 }
 
 .apeiron-icon-loader {
-    -webkit-mask-image: url('../icon/page-loader.svg');
-    mask-image: url('../icon/page-loader.svg');
+    -webkit-mask-image: url('../icon/page-loader.svg?v=2');
+    mask-image: url('../icon/page-loader.svg?v=2');
 }
 
 .apeiron-icon-cover {
-    -webkit-mask-image: url('../icon/cover.svg');
-    mask-image: url('../icon/cover.svg');
+    -webkit-mask-image: url('../icon/cover.svg?v=2');
+    mask-image: url('../icon/cover.svg?v=2');
 }
 
 .apeiron-icon-gift {
-    -webkit-mask-image: url('../icon/gift.svg');
-    mask-image: url('../icon/gift.svg');
+    -webkit-mask-image: url('../icon/gift.svg?v=2');
+    mask-image: url('../icon/gift.svg?v=2');
 }
 
 .apeiron-icon-depthscape {
-    -webkit-mask-image: url('../icon/depthscape.svg');
-    mask-image: url('../icon/depthscape.svg');
+    -webkit-mask-image: url('../icon/depthscape.svg?v=2');
+    mask-image: url('../icon/depthscape.svg?v=2');
+}
+
+.apeiron-icon-bank-card {
+    -webkit-mask-image: url('../icon/bank-card.svg');
+    mask-image: url('../icon/bank-card.svg');
+}
+
+.apeiron-icon-event {
+    -webkit-mask-image: url('../icon/event.svg');
+    mask-image: url('../icon/event.svg');
+}
+
+.apeiron-icon-love-story {
+    -webkit-mask-image: url('../icon/love-story.svg');
+    mask-image: url('../icon/love-story.svg');
+}
+
+.apeiron-icon-photo-album {
+    -webkit-mask-image: url('../icon/photo-album.svg');
+    mask-image: url('../icon/photo-album.svg');
+}
+
+.apeiron-icon-order {
+    -webkit-mask-image: url('../icon/order.svg');
+    mask-image: url('../icon/order.svg');
 }

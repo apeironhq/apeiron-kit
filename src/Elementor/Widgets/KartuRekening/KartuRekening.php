@@ -36,7 +36,7 @@ class KartuRekening extends BaseWidget {
 	}
 
 	public function get_icon() {
-		return 'eicon-price-list';
+		return 'apeiron-icon-bank-card';
 	}
 
 	public function get_keywords() {

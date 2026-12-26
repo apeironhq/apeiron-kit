@@ -42,7 +42,7 @@ class DetailAcara extends BaseWidget {
 	}
 
 	public function get_icon() {
-		return 'eicon-calendar';
+		return 'apeiron-icon-event';
 	}
 
 	public function get_keywords() {

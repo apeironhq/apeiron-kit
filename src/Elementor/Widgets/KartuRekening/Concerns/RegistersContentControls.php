@@ -306,6 +306,7 @@ trait RegistersContentControls {
 				'dynamic'     => [ 'active' => true ],
 			] + $when_on
 		);
+		$this->add_kr_icon( 'confirm_icon', __( 'Ikon Tombol', 'apeiron-kit' ), $when_on );
 		$this->add_kr_switch( 'confirm_amount', __( 'Tanyakan Nominal', 'apeiron-kit' ), '', [ 'default' => '' ] + $when_on );
 		$this->add_kr_switch( 'confirm_wish', __( 'Tanyakan Ucapan', 'apeiron-kit' ), '', $when_on );
 		$this->add_control(

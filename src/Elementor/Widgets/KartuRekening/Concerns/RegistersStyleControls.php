@@ -99,7 +99,6 @@ trait RegistersStyleControls {
 		$this->end_controls_section();
 
 		$this->start_kr_style( 'section_style_confirm', __( 'Konfirmasi Transfer', 'apeiron-kit' ), [ 'show_confirm' => 'yes' ] );
-		$this->add_kr_icon( 'confirm_icon', __( 'Ikon Tombol', 'apeiron-kit' ) );
 		$this->add_kr_slider( 'confirm_icon_size', __( 'Ukuran Ikon', 'apeiron-kit' ), '--kr-confirm-icon', 10, 40 );
 		$this->add_kr_typography( 'confirm_typography', __( 'Tipografi Tombol', 'apeiron-kit' ), 'confirm-button' );
 		$this->add_kr_color( 'confirm_bg', __( 'Warna Latar', 'apeiron-kit' ), '--kr-confirm-bg' );
@@ -144,7 +143,7 @@ trait RegistersStyleControls {
 		$this->start_controls_section( $name, $args );
 	}
 
-	private function add_kr_icon( string $name, string $label ): void {
+	private function add_kr_icon( string $name, string $label, array $args = [] ): void {
 		$this->add_control(
 			$name,
 			[
@@ -153,7 +152,7 @@ trait RegistersStyleControls {
 				'skin'        => 'inline',
 				'label_block' => false,
 				'description' => __( 'Kosongkan untuk memakai ikon bawaan.', 'apeiron-kit' ),
-			]
+			] + $args
 		);
 	}
 

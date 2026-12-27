@@ -189,7 +189,7 @@ final class AssetRegistrar {
 			'apeiron-kit-guest-invitation-js',
 			'ApeironGuestManager',
 			[
-				'sheetjsUrl' => APEIRON_KIT_URL . 'assets/vendor/xlsx.full.min.js',
+				'sheetjsUrl' => APEIRON_KIT_URL . 'assets/vendor/xlsx.full.min.js?ver=0.20.3',
 			]
 		);
 	}

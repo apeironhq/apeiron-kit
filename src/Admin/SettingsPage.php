@@ -326,7 +326,7 @@ class SettingsPage {
 			],
 		];
 		if ( WdsBankList::wds_active() ) {
-			$groups[1]['items']['wds-bank'] = [ __( 'Bank WeddingSaas', 'apeiron-kit' ), 'bank' ];
+			$groups[1]['items']['wds-bank'] = [ __( 'Bank WDS', 'apeiron-kit' ), 'bank' ];
 		}
 		?>
 		<aside class="apeiron-dashboard-nav" aria-label="<?php esc_attr_e( 'Navigasi Apeiron Kit', 'apeiron-kit' ); ?>">

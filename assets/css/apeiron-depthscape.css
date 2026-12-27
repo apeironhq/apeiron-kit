@@ -9,6 +9,8 @@
     --ds-stage-height: 100vh;
     position: relative;
     width: 100%;
+    /* Oversized layers must not make the page scroll sideways. */
+    overflow-x: clip;
 }
 
 @supports (height: 100svh) {
@@ -18,10 +20,6 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-    .apeiron-depthscape {
-        overflow-x: clip;
-    }
-
     html:has(.apeiron-depthscape.is-stay-fixed) {
         overscroll-behavior-y: none;
     }

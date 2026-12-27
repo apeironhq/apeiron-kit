@@ -4861,6 +4861,15 @@ a.apeiron-license-pill:focus-visible {
       grid-template-columns: 1fr;
    }
 
+   /* Stacked pairs: one even gap within and between rows. */
+   .apeiron-sp-wrap .apeiron-sp-form-row .apeiron-form-group {
+      margin-bottom: 0;
+   }
+
+   .apeiron-sp-wrap .apeiron-sp-form-row + .apeiron-sp-form-row {
+      margin-top: 12px;
+   }
+
    .apeiron-sp-wrap .apeiron-card__header,
    .apeiron-sp-wrap .apeiron-card__body,
    .apeiron-sp-wrap .apeiron-sp-activity-panel__body {

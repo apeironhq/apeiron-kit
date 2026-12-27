@@ -220,7 +220,8 @@
 		setLoading(wrapper, state, true);
 
 		try {
-			opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+			// With noopener the browser returns null even when the tab opens; the opener is cut below instead.
+			opened = window.open(waUrl, '_blank');
 		} catch (error) {
 			opened = null;
 		}

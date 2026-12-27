@@ -2094,3 +2094,14 @@
 		grid-template-columns: repeat(auto-fill, minmax(var(--apeiron-sticker-grid-min), 1fr));
 	}
 }
+
+/* Narrow phones: keep the three attendance cards on one row. */
+@media (max-width: 374px) {
+	.apeiron-comment-dock .apeiron-kit-attendance-summary-list {
+		gap: 6px;
+	}
+
+	.apeiron-comment-dock .apeiron-kit-attendance-summary-item {
+		padding: 8px 4px;
+	}
+}

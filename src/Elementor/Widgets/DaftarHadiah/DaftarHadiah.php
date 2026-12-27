@@ -71,6 +71,7 @@ class DaftarHadiah extends BaseWidget {
 			'integration' => $configured ? [
 				'availability_url' => esc_url_raw( rest_url( 'apeiron-kit/v1/daftar-hadiah/availability' ) ),
 				'reserve_url' => esc_url_raw( rest_url( 'apeiron-kit/v1/daftar-hadiah/reserve' ) ),
+				'nonce_url' => esc_url_raw( rest_url( 'apeiron-kit/v1/daftar-hadiah/nonce' ) ),
 				'nonce' => wp_create_nonce( DaftarHadiahCatalog::nonce_action( $identity ) ),
 				'rest_nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'target_token' => DaftarHadiahCatalog::token( $identity ),

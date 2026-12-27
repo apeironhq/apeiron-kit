@@ -25,6 +25,23 @@ final class DaftarHadiahController {
 				'permission_callback' => [ $this, 'verify_request' ],
 			] );
 		}
+		register_rest_route( 'apeiron-kit/v1', '/daftar-hadiah/nonce', [
+			'methods' => WP_REST_Server::CREATABLE, 'callback' => [ $this, 'refresh_nonce' ],
+			'permission_callback' => '__return_true',
+		] );
+	}
+
+	/** A cached page can outlive its nonce; the signed target token still proves which registry it belongs to. */
+	public function refresh_nonce( WP_REST_Request $request ) {
+		$id = $request->get_param( 'invitation_id' );
+		$registry_id = $request->get_param( 'registry_id' );
+		$token = $request->get_param( 'target_token' );
+		if ( ! is_int( $id ) || $id < 1 || ! is_string( $registry_id ) || strlen( $registry_id ) > 150 || ! is_string( $token ) ) {
+			return $this->invalid_target();
+		}
+		$identity = [ 'invitation_id' => $id, 'registry_id' => $registry_id ];
+		if ( ! hash_equals( DaftarHadiahCatalog::token( $identity ), $token ) ) { return $this->invalid_target(); }
+		return $this->response( [ 'nonce' => wp_create_nonce( DaftarHadiahCatalog::nonce_action( $identity ) ) ] );
 	}
 
 	public function verify_request( WP_REST_Request $request ) {

@@ -239,7 +239,21 @@
 		};
 	}
 
+	/** A cached page can outlive its nonce, so fetch a fresh one and try once more. */
 	function integrationRequest(config, operation, data) {
+		var integration = config.integration;
+		return sendIntegration(config, operation, data).catch(function (error) {
+			if (!integration || !integration.nonce_url || ['invalid_target', 'rest_cookie_invalid_nonce'].indexOf(error.code) === -1) { throw error; }
+			integration.rest_nonce = '';
+			return sendIntegration(config, 'nonce').then(function (body) {
+				if (!body || typeof body.nonce !== 'string') { throw error; }
+				integration.nonce = body.nonce;
+				return sendIntegration(config, operation, data);
+			}, function () { throw error; });
+		});
+	}
+
+	function sendIntegration(config, operation, data) {
 		var integration = config.integration;
 		if (!integration || !integration[operation + '_url']) {
 			return Promise.reject(new Error(config.messages.error));
